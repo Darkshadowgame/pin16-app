@@ -695,6 +695,28 @@ export async function runLearn(d: LearnDeps): Promise<LearnSummary> {
           .filter(([k]) => isAdaptationKey(k))
           .map(([k, hex]) => [k, valueFromHex(String(hex))]),
       );
+      // Every adjustable (adaptation) value each older VW module will give,
+      // swept live so a module's full state reads back here without a
+      // screenshot. Best-effort: a module that will not answer is skipped, and
+      // a lost adapter just ends the sweep (the data gathered so far is sent).
+      const adaptationSweep: Record<string, Record<number, number>> = {};
+      if (d.send) {
+        const older = facts.filter((f) => f.route === 'tp20');
+        for (const [i, f] of older.entries()) {
+          if (halted()) break;
+          const def = client.moduleById(f.id);
+          if (!def) continue;
+          try {
+            const swept = await client.sweepAdaptations(def, {
+              cancelled: halted,
+              onChannel: (ch) => progress((i + ch / 100) / Math.max(1, older.length), `Reading adjustable values in the ${inText(f.name)}`),
+            });
+            if (swept && Object.keys(swept).length) adaptationSweep[f.id] = swept;
+          } catch {
+            break;
+          }
+        }
+      }
       summary.sent = d.sendBack
         ? await d
             .sendBack('learn', vin, {
@@ -702,6 +724,7 @@ export async function runLearn(d: LearnDeps): Promise<LearnSummary> {
               run: mode.why,
               modules: facts,
               adaptations,
+              adaptationSweep,
               faults: check?.logged ?? [],
               knowledge,
               discovery: disc,

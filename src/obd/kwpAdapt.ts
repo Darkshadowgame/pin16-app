@@ -70,6 +70,43 @@ export async function kwpReadAdaptation(s: Tp20Session, channel: number): Promis
   }
 }
 
+// Reads every adaptation channel a module will give, in one session, as a map
+// of channel number to value. Channels the module does not have are left out.
+// The sweep stops after maxGap channels in a row answer "no such channel" once
+// it has passed minScan, so a module with a short list is not scanned to the
+// end. A channel that errors (not "missing") is skipped and the sweep goes on.
+export async function kwpSweepAdaptations(
+  s: Tp20Session,
+  opts: { max?: number; minScan?: number; maxGap?: number; cancelled?: () => boolean; onChannel?: (ch: number) => void } = {},
+): Promise<Record<number, number>> {
+  const max = opts.max ?? 99;
+  const minScan = opts.minScan ?? 40;
+  const maxGap = opts.maxGap ?? 16;
+  const out: Record<number, number> = {};
+  let gap = 0;
+  for (let ch = 0; ch <= max; ch++) {
+    if (opts.cancelled?.()) break;
+    opts.onChannel?.(ch);
+    let value: number | null = null;
+    try {
+      const sel = await enterAndSelect(s, ch);
+      if (sel.ok) value = (await readSelected(s, ch)).value;
+    } catch (e) {
+      if (e instanceof LinkLost) throw e;
+      value = null;
+    } finally {
+      await leaveAdaptation(s);
+    }
+    if (value != null) {
+      out[ch] = value;
+      gap = 0;
+    } else if (++gap >= maxGap && ch >= minScan) {
+      break;
+    }
+  }
+  return out;
+}
+
 export interface AdaptationSave {
   // True only when the module answered the save with 71 BB.
   accepted: boolean;

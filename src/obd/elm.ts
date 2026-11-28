@@ -14,7 +14,7 @@ import type { ServiceReset } from '../service/obdReset';
 import { MAX_DIDS, soleAnswer, splitKnown } from './multiDid';
 import { batchCommand, batchVerdict, chunkPids, parseBatch } from './livePidBatch';
 import { MeasuringCell, parseMeasuringBlock } from './tp20';
-import { Adaptation, AdaptationSave, BasicEnd, BasicOptions, FaultDetail, kwpReadAdaptation, kwpReadFaultDetail, kwpRunBasicSetting, kwpSaveAdaptation } from './kwpAdapt';
+import { Adaptation, AdaptationSave, BasicEnd, BasicOptions, FaultDetail, kwpReadAdaptation, kwpReadFaultDetail, kwpRunBasicSetting, kwpSaveAdaptation, kwpSweepAdaptations } from './kwpAdapt';
 import { secondBusNote } from './msCan';
 import { GROUP_LABELS } from '../data/groupLabels';
 import { kwpFaults, kwpReadFaults, VAG_ADDRESS_NAMES, parseGatewayList, parseKwpIdent, Tp20Coding, tp20Identity, tp20Name, tp20LeaveCommands, tp20ReadCoding, tp20WriteCoding, Tp20Module, Tp20Session, TP20_CANDIDATES } from './tp20';
@@ -625,6 +625,20 @@ export class ElmClient {
     if (a == null) return null;
     try {
       return (await this.tp20(a, (s) => kwpReadAdaptation(s, channel), false)) ?? null;
+    } catch (e) {
+      if (e instanceof LinkLost) throw e;
+      return null;
+    }
+  }
+
+  // Every adaptation channel a module will give (31 B9 01 03 <channel>), swept
+  // in one TP2.0 session, as a map of channel to value. Null when the module
+  // has no TP2.0 route; {} when it answered but gave no channels.
+  async sweepAdaptations(def: ModuleDef, opts: { max?: number; minScan?: number; maxGap?: number; cancelled?: () => boolean; onChannel?: (ch: number) => void } = {}): Promise<Record<number, number> | null> {
+    const a = this.tp20Address(def);
+    if (a == null) return null;
+    try {
+      return (await this.tp20(a, (s) => kwpSweepAdaptations(s, opts), false)) ?? null;
     } catch (e) {
       if (e instanceof LinkLost) throw e;
       return null;
