@@ -26,6 +26,7 @@ import { inferredFromParts, Vehicle, vehicleTitle } from '../vehicle/garage';
 import { groupValuesText, moduleCount, modulesText, sensorCount, sensorCountText } from '../vehicle/counts';
 import { scanValueGroups } from './valueGroups';
 import { recordCodings } from '../coding/historyStore';
+import { isAdaptationKey, valueFromHex } from '../coding/adaptations';
 import { dateText, shortDuration } from '../timeText';
 
 export type LearnStep = 'modules' | 'faults' | 'sensors' | 'values' | 'emissions' | 'mot' | 'battery' | 'send';
@@ -686,12 +687,22 @@ export async function runLearn(d: LearnDeps): Promise<LearnSummary> {
       // A failed send is kept on the phone and sent again later.
       const v = garage.latest(vin) ?? v0;
       const steps_ = Object.fromEntries(Object.entries(steps).map(([k, o]) => [k, o?.state]));
+      // The adjustable (adaptation) values Auto read captured for each module,
+      // decoded from the coding cache, and the faults this run logged. Both help
+      // read a module's current state back here without a screenshot.
+      const adaptations = Object.fromEntries(
+        Object.entries(v.codingCache ?? {})
+          .filter(([k]) => isAdaptationKey(k))
+          .map(([k, hex]) => [k, valueFromHex(String(hex))]),
+      );
       summary.sent = d.sendBack
         ? await d
             .sendBack('learn', vin, {
               car: { title: vehicleTitle(v), brand: v.brand, model: v.model, year: v.year, platform: v.platform, group: v.group },
               run: mode.why,
               modules: facts,
+              adaptations,
+              faults: check?.logged ?? [],
               knowledge,
               discovery: disc,
               sensorsFound: [...found],
