@@ -61,10 +61,24 @@ function base64(text: string): string {
   return out;
 }
 
+// GitHub answers a write with 409 Conflict when another commit landed on the
+// branch a moment earlier: one Learn run uploads several files (saved, learn,
+// log) at once, so they race. A 5xx means GitHub was briefly busy. A short wait
+// and retry clears both; each file name is unique, so a retry never duplicates.
+async function putWithRetry(url: string, init: RequestInit): Promise<Response> {
+  const waits = [400, 900, 1800];
+  let res = await fetch(url, init);
+  for (let i = 0; i < waits.length && (res.status === 409 || res.status >= 500); i++) {
+    await new Promise((r) => setTimeout(r, waits[i]));
+    res = await fetch(url, init);
+  }
+  return res;
+}
+
 async function toGitHub(path: string, text: string, message: string): Promise<boolean> {
   const token = await getSecret('githubToken');
   if (!token) return false;
-  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${path.split('/').map(encodeURIComponent).join('/')}`, {
+  const res = await putWithRetry(`https://api.github.com/repos/${REPO}/contents/${path.split('/').map(encodeURIComponent).join('/')}`, {
     method: 'PUT',
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
     body: JSON.stringify({ message, content: base64(text) }),

@@ -72,6 +72,9 @@ export default function LearnCar() {
   const [everything, setEverything] = useState(false);
   // Send what this run finds (and its adapter log). Off keeps the run on this phone.
   const [sendRun, setSendRun] = useState(true);
+  // Off: the explore-values step stops at 2.5 minutes a run and carries on next
+  // time. On: it runs until every value is read, in one go.
+  const [noLimit, setNoLimit] = useState(false);
   const alive = useRef(true);
   // Redraws the minutes now and then during a slow step.
   const [, setTick] = useState(0);
@@ -136,6 +139,8 @@ export default function LearnCar() {
         send,
         readStatus: () => conn.refreshStatus(),
         cancelled: () => stop.current || !alive.current,
+        // No time limit: let the explore-values step run to the end in one go.
+        ...(noLimit ? { valuesLimitMs: Number.MAX_SAFE_INTEGER } : {}),
         onStep: (s, o) => {
           if (!alive.current) return;
           if (o === 'running') {
@@ -279,6 +284,18 @@ export default function LearnCar() {
           footer={`Repeat runs keep what does not change. Switch this on to read module identities and codings, sensors, every address and values again, for example after fitting or replacing a module. Done by itself every ${FULL_READ_DAYS} days.`}
         >
           <ToggleRow first title="Read everything again" value={everything} onChange={setEverything} />
+        </Group>
+      ) : null}
+
+      {!running ? (
+        <Group footer="The explore-values step normally gets 2.5 minutes a run and carries on where it left off, so each run stays short. Switch this on to let it run until every value is read, in one go; the run can take much longer.">
+          <ToggleRow
+            first
+            title="No time limit"
+            subtitle={noLimit ? 'On: explores every value in one run' : 'Off: 2.5 minutes a run, carrying on next time'}
+            value={noLimit}
+            onChange={setNoLimit}
+          />
         </Group>
       ) : null}
 

@@ -701,7 +701,13 @@ export async function runLearn(d: LearnDeps): Promise<LearnSummary> {
       // a lost adapter just ends the sweep (the data gathered so far is sent).
       const adaptationSweep: Record<string, Record<number, number>> = {};
       if (d.send) {
-        const older = facts.filter((f) => f.route === 'tp20');
+        // Every older VW module known on this car, not only ones re-read this
+        // run: on a repeat run the modules are already known, so facts is empty
+        // and the sweep would skip them. Facts (fresh this run) win over the
+        // known list for the same id.
+        const byId = new Map<string, ModuleFacts>();
+        for (const f of [...knownFacts(), ...facts]) if (f.route === 'tp20') byId.set(f.id, f);
+        const older = [...byId.values()];
         for (const [i, f] of older.entries()) {
           if (halted()) break;
           const def = client.moduleById(f.id);
