@@ -200,9 +200,45 @@ export const MODS: ModEntry[] = [
     summary: 'Hold lock or unlock on the key to close or open all windows.',
     options: ['Off', 'On'],
     module: 'BCM (726)',
-    location: 'As-built 726-17-01/02. From an Explorer sheet; Fiesta ST owners report it does not work',
+    location:
+      'As-built 726-17-01 (close) and 726-17-02 (open). Sources disagree: a 2016 US Fiesta ST sheet lists the last group as 014A and 014B; other Fiesta ST owners report it does not work. FORScan rewrites the last byte (checksum) of both lines, so check both after writing. Not confirmed on a UK Focus Mk3.5, where many features sit in the Central Car Configuration instead',
     status: 'documented',
-    sources: [{ label: 'FORScan Explorer as-built sheet', url: 'https://www.scribd.com/document/679158282/FORScan-2011-2020-Explorers' }],
+    sources: [
+      { label: 'FORScan Explorer as-built sheet', url: 'https://www.scribd.com/document/679158282/FORScan-2011-2020-Explorers' },
+      { label: 'Fiesta ST FORScan settings sheet', url: 'https://docs.google.com/spreadsheets/d/16AV73FgxPnA15FdD30WQj-2NpqInSXTlRvccwJIKZTk/edit' },
+    ],
+  },
+  {
+    id: 'ford-auto-lock',
+    title: 'Lock the doors when driving off',
+    category: 'Locking',
+    popular: true,
+    group: 'ford',
+    summary: 'The doors lock themselves once the car is moving.',
+    options: ['Off (factory)', 'On'],
+    module: 'BCM (726), Central Car Configuration',
+    location:
+      'FORScan, Configuration and programming, BCMii Central Configuration: Automatic locking by speed set to 02. Documented on the Mk3 Focus; Mk3.5 owners report it works but may need a button sequence to switch it on afterwards. Save the configuration first; expect faults to clear after the write',
+    status: 'documented',
+    sources: [
+      { label: 'Niall Best: Mk3 Focus auto-locking with FORScan', url: 'https://niallbest.com/ford-automatic-door-locking-via-forscan-mk3-focus/' },
+      { label: 'Ford Owners Club: Focus ST Mk3.5 auto lock', url: 'https://www.fordownersclub.com/forums/topic/94023-focus-st-mk35-auto-lock-unlock/' },
+    ],
+  },
+  {
+    id: 'ford-bms-reset',
+    title: 'Register a new battery (battery monitor reset)',
+    category: 'Warnings',
+    group: 'ford',
+    summary:
+      'Cars with a battery monitor keep counting the old battery’s age and wear after a new one is fitted, and charge it as an old battery. Pin16 shows the age it holds on the Live screen, under Battery.',
+    options: ['Old battery', 'New battery registered'],
+    module: 'BCM (726)',
+    location:
+      'FORScan service function: Battery Monitoring System reset, for a new battery only, fully charged first. Without a tool, leaving the car locked and untouched for about 8 hours lets the monitor relearn',
+    status: 'documented',
+    caution: 'Only after fitting a new battery: the reset wipes what the monitor has learnt.',
+    sources: [{ label: 'FORScan forum: battery monitor reset', url: 'https://forum.forscan.org/viewtopic.php?p=84356' }],
   },
   {
     id: 'ford-belt-screen',

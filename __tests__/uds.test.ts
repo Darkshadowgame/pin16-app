@@ -89,6 +89,14 @@ describe('maker data', () => {
     expect(formatExtra(EXTRAS[0], 98765)).toBe('61,370 mi (98,765 km)');
     expect((await c.readStatus()).storedCount).toBe(3);
   });
+
+  it('shows a battery age in years or days, not raw hours', () => {
+    const age = EXTRAS.find((e) => e.id === 'ford-bat-age')!;
+    // The Focus ST read 0F4D: 3917 days, about 10.7 years.
+    expect(formatExtra(age, age.decode([0x0f, 0x4d])!)).toBe('10.7 years');
+    expect(formatExtra(age, 300 * 24)).toBe('300 days');
+    expect(formatExtra(age, 12)).toBe('12.0 h');
+  });
 });
 
 describe('behaviours seen on the A6 C7', () => {

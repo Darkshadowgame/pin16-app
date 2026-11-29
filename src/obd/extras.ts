@@ -95,6 +95,10 @@ export function formatExtra(e: ExtraValue, v: number, units?: { temp: 'Â°C' | 'Â
   if (e.unit === 'km') return `${Math.round(v / 1.609344).toLocaleString('en-GB')} mi (${Math.round(v).toLocaleString('en-GB')} km)`;
   if (e.unit === 'count') return String(v);
   if (e.unit === 'on/off') return v ? 'On' : 'Off';
+  // An age in hours (the Ford battery monitor counts days, times 24): "94008.0 h"
+  // means nothing at a glance, so long spans read in years or days.
+  if (e.unit === 'h' && v >= 24 * 365) return `${(v / (24 * 365.25)).toFixed(1)} years`;
+  if (e.unit === 'h' && v >= 48) return `${Math.round(v / 24)} days`;
   if (e.unit === 'g' || e.unit === 'V' || e.unit === 'A' || e.unit === 'h') return `${v.toFixed(1)} ${e.unit}`;
   if (e.unit === 'bar' || e.unit === 'g/l') return `${v.toFixed(2)} ${e.unit}`;
   return `${Math.round(v)} ${e.unit}`;
