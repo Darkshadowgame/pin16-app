@@ -42,7 +42,7 @@
 
 // Built on first lookup, so the app starts without it.
 let table: Record<string, string> | null = null;
-const vagFaults = (): Record<string, string> => (table ??= {
+export const vagFaults = (): Record<string, string> => (table ??= {
   '00000': 'No fault found',
   '00003': 'Control module',
   '00059': 'Terminal 30 for interior lighting',

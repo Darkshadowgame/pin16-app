@@ -103,3 +103,24 @@ describe('MOT headline', () => {
     expect(headline(s)).toMatch(/^Not checked yet\. To do: read the car and check \d+ items\.$/);
   });
 });
+
+describe('engine faults sent as the raw SAE code', () => {
+  it('reads 08801 on the engine as P2261, with the N249 text', () => {
+    const m = faultMeaning('08801', { module: 'Engine' });
+    expect(m.pcode).toBe('P2261');
+    expect(m.label).toBe('P2261');
+    expect(m.title).toMatch(/N249|boost/i);
+  });
+  it('leaves other modules and known VW numbers alone', () => {
+    const m = faultMeaning('01520', { module: 'Central electronics' });
+    expect(m.label).toBe('01520');
+    expect(m.pcode).toBeNull();
+    expect(faultMeaning('08801', { module: 'Central electronics' }).label).toBe('08801');
+    expect(faultMeaning('08801', { module: 'Gearbox' }).label).toBe('08801');
+    expect(faultMeaning('08801').label).toBe('08801');
+    expect(faultMeaning('18693', { module: 'Engine' }).pcode).toBe('P2261');
+  });
+  it('counts engine P2261 and mode 03 P2261 once', () => {
+    expect(extraObdCodes(['P2261'], ['P2261'])).toEqual([]);
+  });
+});

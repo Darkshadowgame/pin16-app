@@ -84,6 +84,8 @@ export class Tp20Session {
   // A send in the last open() stalled or timed out (not a clean "no answer"):
   // the address is not known to be silent.
   stalled = false;
+  // TP2.0 address of the last open() (-1 before any).
+  address = -1;
 
   constructor(
     private send: Transport['send'],
@@ -142,6 +144,7 @@ export class Tp20Session {
 
   // Channel setup on 0x200; true when a module answers at this address.
   async open(address: number): Promise<boolean> {
+    this.address = address;
     this.txSeq = 0;
     this.lastRx = -1;
     this.carry = [];
@@ -482,7 +485,7 @@ export async function kwpReadFaults(s: Tp20Session): Promise<Tp20Fault[]> {
     r = await s.request(form);
   }
   if (r[0] === 0x7f) throw new ObdError(describeKwp(r));
-  return kwpFaults(joinFaultMessages(r, s.extras));
+  return kwpFaults(joinFaultMessages(r, s.extras), s.address);
 }
 
 // A module with more than 2 faults sends them as several messages: first
@@ -497,7 +500,15 @@ export function joinFaultMessages(first: number[], more: number[][] = []): numbe
   return out;
 }
 
-export function kwpFaults(msg: number[]): Tp20Fault[] {
+// The engine (TP2.0 address 0x01) sends its faults as the SAE code in 2 bytes
+// (22 61 = P2261); other modules send a VW fault number (05 F0 = 01520).
+// Some engines send the VW number (16684 = P0300), which is 16384 or more,
+// so only values below 0x4000 are read as SAE codes.
+export function saeFromBytes(dtc: number): string {
+  return 'PCBU'[dtc >> 14] + (dtc & 0x3fff).toString(16).toUpperCase().padStart(4, '0');
+}
+
+export function kwpFaults(msg: number[], address?: number): Tp20Fault[] {
   if (msg[0] !== 0x58) return [];
   const n = msg[1] ?? 0;
   const out: Tp20Fault[] = [];
@@ -505,7 +516,7 @@ export function kwpFaults(msg: number[]): Tp20Fault[] {
     const at = 2 + i * 3;
     if (at + 2 >= msg.length) break;
     const dtc = (msg[at] << 8) | msg[at + 1];
-    out.push({ code: dtc.toString().padStart(5, '0'), status: msg[at + 2] });
+    out.push({ code: address === 0x01 && dtc < 0x4000 ? saeFromBytes(dtc) : dtc.toString().padStart(5, '0'), status: msg[at + 2] });
   }
   return out;
 }

@@ -1,7 +1,7 @@
 // One way to count and describe faults, shared by the health check, the Car
 // tab, History, Lookup and the fault code page.
 import { codeAnatomy, DtcEntry, genericAdvice, lookupDtc } from '../data/dtcLibrary';
-import { vagFaultText } from '../data/vagFaults';
+import { vagFaults, vagFaultText } from '../data/vagFaults';
 import { describeDtc } from '../obd/dtc';
 import { isMakerNumbered } from '../obd/uds';
 
@@ -20,14 +20,29 @@ export function vagPCode(code: string): string | null {
 }
 
 /**
+ * Older scans saved the engine's raw SAE bytes as a 5-digit number (P2261 =
+ * 0x2261 = "08801"). Returns that P code when the number is below 16384, is
+ * not a known VW number and the module is named as the engine (a fault with
+ * no module, as in Lookup, keeps its VW number).
+ */
+export function rawSaeCode(code: string, module?: string | null): string | null {
+  const c = String(code).trim();
+  if (!/^\d{5}$/.test(c) || !module || !/\bengine\b/i.test(String(module))) return null;
+  const n = Number(c);
+  if (n >= 16384 || vagFaults()[c] !== undefined) return null;
+  const hex = n.toString(16).toUpperCase().padStart(4, '0');
+  return /^[0-3]/.test(hex) ? `P${hex}` : null;
+}
+
+/**
  * The key a fault is counted under: the 5-character SAE code where there is
  * one, so the same fault read two ways (P0300 from the engine's standard
  * list, 16684 or P030000 from the engine module) counts once.
  */
-export function faultKey(code: string): string {
+export function faultKey(code: string, module?: string | null): string {
   const c = String(code).trim().toUpperCase();
   if (/^[PCBU][0-9A-F]{4}([0-9A-F]{2})?$/.test(c)) return c.slice(0, 5);
-  return vagPCode(c) ?? c;
+  return vagPCode(c) ?? (module !== undefined ? rawSaeCode(c, module) : null) ?? c;
 }
 
 /**
@@ -35,7 +50,7 @@ export function faultKey(code: string): string {
  * for. Every module fault counts; these are added to them, each once.
  */
 export function extraObdCodes(moduleCodes: string[], obdCodes: string[]): string[] {
-  const seen = new Set(moduleCodes.map(faultKey));
+  const seen = new Set(moduleCodes.map((c) => faultKey(c)));
   const out: string[] = [];
   for (const c of obdCodes) {
     const k = faultKey(c);
@@ -83,6 +98,17 @@ export function faultMeaning(code: string, opts: { module?: string | null; brand
   const c = String(code ?? '').trim().toUpperCase();
   const maker = opts.brand || 'Maker';
   const none = { scope: null, makerUse: false, pcode: null, entry: null, advice: null } as const;
+  const raw = rawSaeCode(c, opts.module);
+  if (raw) {
+    // Engine fault saved as the raw SAE bytes: take the VW number's text when
+    // it has one (P2261 = 18693), else the SAE library.
+    const vw = /^\d{3}$/.test(raw.slice(2)) ? String(16384 + 1024 * Number(raw[1]) + Number(raw.slice(2))).padStart(5, '0') : '';
+    const text = vagFaults()[vw];
+    const entry = lookupDtc(raw) ?? null;
+    const generic = describeDtc(raw);
+    const title = text ?? entry?.title ?? (generic.known ? generic.text : `${opts.brand || 'VW'} fault ${raw}`);
+    return { ...none, label: raw, kind: 'sae', scope: codeAnatomy(raw)?.scope ?? null, title: sentenceCase(title.replace(/^(?:Engine: )?P[0-3][0-9A-F]{3}:\s*/, '')), pcode: raw, entry, advice: entry ? adviceOf(entry) : genericAdvice(raw) };
+  }
   if (/^\d{5}$/.test(c)) {
     const pcode = isPowertrainModule(opts.module) ? vagPCode(c) : null;
     const entry = pcode ? (lookupDtc(pcode) ?? null) : null;

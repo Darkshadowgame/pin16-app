@@ -696,3 +696,13 @@ describe('an adapter that does not take AT R0', () => {
     expect(sent.filter((c) => c === 'ATR0')).toHaveLength(1);
   });
 });
+
+describe('engine fault codes', () => {
+  it('decodes the engine (0x01) as the SAE code', () => {
+    expect(kwpFaults([0x58, 1, 0x22, 0x61, 0x24], 0x01)).toEqual([{ code: 'P2261', status: 0x24 }]);
+  });
+  it('keeps the VW number for body modules', () => {
+    expect(kwpFaults([0x58, 1, 0x05, 0xf0, 0x24], 0x20)[0].code).toBe('01520');
+    expect(kwpFaults([0x58, 1, 0x05, 0xf0, 0x24])[0].code).toBe('01520');
+  });
+});
