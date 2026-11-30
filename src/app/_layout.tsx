@@ -112,7 +112,7 @@ function Cancel({ colour }: { colour: string }) {
   return (
     // On the web the header gives no side margin, so Cancel gets its own.
     <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.back()} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: Platform.OS === 'web' ? 16 : 0 }}>
-      <Text style={{ color: colour, fontSize: 17, letterSpacing: -0.41 }}>Cancel</Text>
+      <Text style={{ color: colour, fontSize: 17, letterSpacing: 0 }}>Cancel</Text>
     </Pressable>
   );
 }

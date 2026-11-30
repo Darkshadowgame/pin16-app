@@ -70,5 +70,5 @@ export function CodingHistoryList({ entries, currentHex, busy, onPutBack }: { en
 }
 
 const styles = StyleSheet.create({
-  entry: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: 1 },
+  entry: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: 2 },
 });

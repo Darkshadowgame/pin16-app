@@ -101,18 +101,18 @@ export function CodeRow({
           <Text style={[type.callout, { color: t.text }]} numberOfLines={3}>
             {title ?? meaning.title}
           </Text>
-          <Text style={[type.small, { color: t.muted, marginTop: 1 }]}>{sub}</Text>
+          <Text style={[type.small, { color: t.muted, marginTop: 2 }]}>{sub}</Text>
         </View>
       </Pressable>
       {right ?? null}
       {canDetail ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`Details for fault ${code}`} accessibilityState={{ expanded: open }} onPress={toggle} style={styles.info}>
           <Text style={[type.small, { color: t.accentText, fontWeight: '600' }]}>Details</Text>
-          <Icon name={open ? 'chevron-up' : 'chevron-down'} size={14} color={t.accentText} />
+          <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={t.accentText} />
         </Pressable>
       ) : null}
       <Pressable accessible={false} importantForAccessibility="no" onPress={openCode} hitSlop={8}>
-        <Icon name="chevron-right" size={13} color={t.faint} />
+        <Icon name="chevron-right" size={16} color={t.faint} />
       </Pressable>
     </View>
     {open && canDetail ? (
@@ -153,9 +153,9 @@ export function FaultRow({ fault, module, moduleId, first, detailModuleId }: { f
 const styles = StyleSheet.create({
   code: { flexDirection: 'row', gap: space.md, paddingRight: space.lg, borderTopWidth: StyleSheet.hairlineWidth, alignItems: 'center' },
   codeMain: { flex: 1, flexDirection: 'row', gap: space.md, paddingVertical: space.md, paddingLeft: space.lg, alignItems: 'center', minHeight: 44 },
-  codeChip: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 4 },
+  codeChip: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
   info: { minWidth: 44, minHeight: 44, flexDirection: 'row', gap: 2, alignItems: 'center', justifyContent: 'center' },
   spinner: { alignSelf: 'flex-start' },
   detail: { paddingLeft: space.lg + 56, paddingRight: space.lg, paddingBottom: space.md, gap: 2 },
-  codeId: { fontSize: 13, fontWeight: '700', fontFamily: MONO, fontVariant: ['tabular-nums'] },
+  codeId: { fontSize: 13, fontWeight: '600', fontFamily: MONO, fontVariant: ['tabular-nums'] },
 });

@@ -317,7 +317,7 @@ function Body({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 48, lineHeight: 56, fontWeight: '700', letterSpacing: -1 },
+  big: { fontSize: 48, lineHeight: 56, fontWeight: '500', letterSpacing: -1 },
   cyl: { paddingHorizontal: space.lg, paddingVertical: space.md },
   cylHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   track: { height: 8, borderRadius: radius.sm, marginTop: space.sm, overflow: 'hidden' },

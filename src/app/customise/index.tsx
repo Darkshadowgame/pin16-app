@@ -1280,7 +1280,7 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
   loading: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.lg },
   // Tags (Unconfirmed, Works on your car) wrap under the setting's name.
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   // Put back original and Coding history: one row of 2 compact buttons.
   actions: { flexDirection: 'row', gap: space.sm, marginBottom: space.lg },
   // A text link: a 44 pt target.

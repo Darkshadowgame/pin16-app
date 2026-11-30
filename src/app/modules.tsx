@@ -6,7 +6,7 @@ import { ModuleDetails } from '../obd/elm';
 import { modulesFor, ROUTE_LABEL } from '../obd/modules';
 import { SECOND_BUS_NOTICE } from '../obd/msCan';
 import { useConnection } from '../state';
-import { MONO, onTool, space, type, useTheme } from '../theme';
+import { MONO, space, toolSquare, type, useTheme } from '../theme';
 import { Arrive, Button, Card, Group, Icon, ListRow, NeedsConnection, Notice, ScanPulse, Screen } from '../ui';
 import { useGarage } from '../vehicle/garage';
 import { SECTIONS } from '../help';
@@ -113,8 +113,8 @@ export default function Modules() {
           </View>
         ) : (
           <View style={{ alignItems: 'center' }}>
-            <View style={[styles.heroIcon, { backgroundColor: t.indigo }]}>
-              <Icon name="chip" size={30} color={onTool('indigo')} />
+            <View style={[styles.heroIcon, { backgroundColor: toolSquare(undefined, t).bg }]}>
+              <Icon name="chip" size={28} color={toolSquare(undefined, t).fg} />
             </View>
             <Text style={[type.title3, { color: t.text, marginTop: space.md, textAlign: 'center' }]}>
               {result ? `${found.length} of ${result.length} module${result.length === 1 ? '' : 's'} answered` : `${toRead} module${toRead === 1 ? '' : 's'} to read`}
@@ -217,8 +217,8 @@ function CodingRow({ coding }: { coding: string }) {
 
 const styles = StyleSheet.create({
   hero: { paddingVertical: space.xl, paddingHorizontal: space.xl, marginBottom: space.xl },
-  heroIcon: { width: 60, height: 60, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  pct: { fontSize: 34, lineHeight: 41, fontWeight: '700', marginTop: space.sm },
+  heroIcon: { width: 60, height: 60, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  pct: { fontSize: 34, lineHeight: 41, fontWeight: '500', marginTop: space.sm },
   coding: { borderTopWidth: StyleSheet.hairlineWidth, marginLeft: space.lg, paddingRight: space.lg, paddingVertical: space.md },
   codingValue: { fontFamily: MONO, fontSize: 14, lineHeight: 20, letterSpacing: 0.5, marginTop: 2, fontVariant: ['tabular-nums'] },
 });

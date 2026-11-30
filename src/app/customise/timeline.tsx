@@ -114,7 +114,7 @@ export default function ChangeTimeline() {
 
       {rows && !rows.length ? (
         <View style={{ alignItems: 'center', paddingVertical: space.xxl }}>
-          <Icon name="timeline-text-outline" size={40} color={t.faint} />
+          <Icon name="timeline-text-outline" size={28} color={t.faint} />
           <Text style={[type.heading, { color: t.text, marginTop: space.md }]}>No changes yet</Text>
           <Text style={[type.sub, { color: t.muted, textAlign: 'center', marginTop: 4 }]}>Each setting you change in Customise or Workshop is listed here, with its old and new value.</Text>
         </View>
@@ -128,13 +128,13 @@ export default function ChangeTimeline() {
                 <Text style={[type.heading, { color: t.text, flex: 1 }]}>{r.setting}</Text>
                 <Text style={[type.small, type.number, { color: t.muted }]}>{clockText(r.at)}</Text>
               </View>
-              <Text style={[type.small, { color: t.muted, marginTop: 1 }]}>
+              <Text style={[type.small, { color: t.muted, marginTop: 2 }]}>
                 {[r.module, r.source, km(r.odometerKm)].filter(Boolean).join(' · ')}
               </Text>
               {r.from || r.to ? (
-                <View style={{ flexDirection: 'row', gap: 6, marginTop: 6, alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, alignItems: 'center' }}>
                   <Pill text={r.from ?? '?'} />
-                  <Icon name="arrow-right" size={14} color={t.muted} />
+                  <Icon name="arrow-right" size={16} color={t.muted} />
                   <Pill text={r.to ?? '?'} tone="accent" />
                 </View>
               ) : null}
@@ -152,11 +152,11 @@ export default function ChangeTimeline() {
                       style={styles.action}
                     >
                       <Text style={[type.small, { color: t.accentText }]}>{open ? 'Hide technical' : 'Technical'}</Text>
-                      <Icon name={open ? 'chevron-up' : 'chevron-down'} size={13} color={t.accentText} />
+                      <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={t.accentText} />
                     </Pressable>
                     {state === 'offer' ? (
                       <Pressable accessibilityRole="button" accessibilityLabel={`Put back the original ${r.module} coding`} hitSlop={6} onPress={() => putBack(r)} style={styles.action}>
-                        <Icon name="restart" size={14} color={t.accentText} />
+                        <Icon name="restart" size={16} color={t.accentText} />
                         <Text style={[type.small, { color: t.accentText }]}>Put back</Text>
                       </Pressable>
                     ) : state === 'original' ? (

@@ -1,7 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as Haptics from 'expo-haptics';
 import { Stack, useRouter } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView } from 'expo-symbols';
 import React from 'react';
 import {
@@ -27,7 +26,7 @@ import { PinMark } from './brand/PinMark';
 import { Wordmark } from './brand/Wordmark';
 import { useDisplay } from './fonts';
 import { GuideId, GUIDES, Help } from './help';
-import { MONO, onTool, radius, space, Theme, ToolColour, type, useTheme } from './theme';
+import { MONO, radius, space, Theme, toolSquare, ToolColour, type, useTheme } from './theme';
 import { timeLeft } from './timeText';
 
 export type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -111,8 +110,27 @@ const SF: Partial<Record<string, string>> = {
   'wrench-outline': 'wrench.adjustable',
   oil: 'oilcan.fill',
   tire: 'tirepressure',
+  radar: 'dot.radiowaves.left.and.right',
+  telescope: 'binoculars',
+  'school-outline': 'graduationcap',
+  'chart-line': 'chart.xyaxis.line',
+  'ear-hearing': 'ear',
+  'tune-vertical': 'slider.vertical.3',
+  'gesture-tap': 'hand.tap',
+  'book-open-variant': 'book',
+  'clipboard-list-outline': 'list.clipboard',
+  'timeline-text-outline': 'list.bullet.indent',
+  'plus-circle-outline': 'plus.circle',
+  'toggle-switch-outline': 'switch.2',
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`numeric-${n}-circle-outline`, `${n}.circle`])),
 };
+
+// Shared motion: one curve, short feedback, a little longer for entrances.
+const EASE = Easing.bezier(0.2, 0, 0, 1);
+const DUR_ENTER = 240;
+// Press feedback, two kinds: rows and controls dim; buttons scale down a touch.
+const PRESS_OPACITY = 0.7;
+const PRESS_SCALE = 0.98;
 
 export function Icon({ name, size = 22, color }: { name: IconName; size?: number; color?: string }) {
   const t = useTheme();
@@ -246,11 +264,11 @@ export function Screen({
   const right =
     guide && trailing ? (
       <View style={styles.headerRight}>
-        <HelpButton help={guide} size={inPage ? 22 : 24} tint="accent" />
+        <HelpButton help={guide} size={22} tint="accent" />
         {trailing}
       </View>
     ) : guide ? (
-      <HelpButton help={guide} size={inPage ? 22 : 24} tint="accent" />
+      <HelpButton help={guide} size={22} tint="accent" />
     ) : (
       trailing
     );
@@ -297,7 +315,7 @@ export function HeaderButton({ icon, label, onPress, filled }: { icon: IconName;
       style={({ pressed }) => [
         styles.headerButton,
         web && { backgroundColor: filled ? t.accent : t.surface },
-        { opacity: pressed ? 0.6 : 1 },
+        { opacity: pressed ? PRESS_OPACITY : 1 },
       ]}
     >
       <Icon name={icon} size={web ? 18 : 22} color={web && filled ? t.onAccent : t.accentText} />
@@ -311,19 +329,16 @@ export function Card({ children, style }: { children: React.ReactNode; style?: V
   return <View style={[styles.card, { backgroundColor: t.surface }, style]}>{children}</View>;
 }
 
-// A card washed with a soft diagonal glow in the colour of its state: orange
-// while the car is being read or needs attention, green healthy, red a fault.
-// "plain" is the same card with no wash: the idle state of a tool that is
-// waiting to be started or not connected.
+// A surface card with a hairline edge and, for a state, a 3 pt rule down its
+// left side in the state colour: orange while the car is being read or needs
+// attention, green healthy, red a fault. "plain" has no rule: the idle state of
+// a tool that is waiting to be started or not connected.
 export function GlowCard({ tone, children, style }: { tone: 'brand' | 'ok' | 'fault' | 'plain'; children: React.ReactNode; style?: ViewStyle }) {
   const t = useTheme();
-  if (tone === 'plain') return <View style={[styles.card, { backgroundColor: t.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.border }, style]}>{children}</View>;
-  const colors = tone === 'ok' ? t.glowOk : tone === 'fault' ? t.glowFault : t.glowBrand;
-  return (
-    <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={[styles.card, style]}>
-      {children}
-    </LinearGradient>
-  );
+  const edge = { backgroundColor: t.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.hairline };
+  if (tone === 'plain') return <View style={[styles.card, edge, style]}>{children}</View>;
+  const rule = tone === 'ok' ? t.ok : tone === 'fault' ? t.danger : t.accent;
+  return <View style={[styles.card, edge, { borderLeftWidth: 3, borderLeftColor: rule }, style]}>{children}</View>;
 }
 
 // A grouped list section: optional header above, footer below. With help, a
@@ -360,7 +375,7 @@ export function Group({
   );
 }
 
-// The one section label: uppercase, muted, outside and above its container at
+// The one section label: sentence case, muted, outside and above its container at
 // the 16 pt inset of a grouped list, whether it heads a Group, a card, a row
 // of chips or a grid of tiles. Never inside the card.
 export function Label({ children, style, help }: { children: React.ReactNode; style?: TextStyle; help?: Help }) {
@@ -485,7 +500,7 @@ export function HelpButton({ help, size = 18, label, tint = 'muted' }: { help: H
           tap();
           setOpen(true);
         }}
-        style={({ pressed }) => [styles.helpButton, { minWidth: box, height: box, opacity: pressed ? 0.5 : 1 }]}
+        style={({ pressed }) => [styles.helpButton, { minWidth: box, height: box, opacity: pressed ? PRESS_OPACITY : 1 }]}
       >
         <Icon name="help-circle-outline" size={size} color={colour} />
         {label ? <Text style={[type.sub, { color: colour, fontWeight: '600' }]}>{label}</Text> : null}
@@ -568,7 +583,7 @@ export function Button({
         styles.button,
         variant === 'ghost' && styles.ghost,
         compact && styles.compact,
-        { backgroundColor: c.bg, opacity: off ? 0.4 : pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
+        { backgroundColor: c.bg, opacity: off ? 0.4 : 1, transform: [{ scale: pressed ? PRESS_SCALE : 1 }] },
         style,
       ]}
     >
@@ -610,7 +625,7 @@ export function Pill({ text, tone = 'neutral', icon }: { text: string; tone?: To
   const c = toneColours(t, tone);
   return (
     <View style={[styles.pill, { backgroundColor: c.bg }]}>
-      {icon ? <Icon name={icon} size={11} color={c.fg} /> : null}
+      {icon ? <Icon name={icon} size={16} color={c.fg} /> : null}
       <Text style={[styles.pillText, { color: c.fg }]}>{text}</Text>
     </View>
   );
@@ -687,8 +702,8 @@ export function ListRow({
     <>
       {leading ? <View style={{ marginRight: space.md }}>{leading}</View> : null}
       {icon && !leading ? (
-        <View style={[styles.rowIcon, { backgroundColor: iconColour ? t[iconColour] : tone.bg }]}>
-          <Icon name={icon} size={17} color={iconColour ? onTool(iconColour, t) : tone.fg} />
+        <View style={[styles.rowIcon, { backgroundColor: iconColour ? toolSquare(iconColour, t).bg : tone.bg }]}>
+          <Icon name={icon} size={18} color={iconColour ? toolSquare(iconColour, t).fg : tone.fg} />
         </View>
       ) : null}
     </>
@@ -697,13 +712,13 @@ export function ListRow({
   const text = (
     <>
       {/* Padding also for a title that wraps, so it never touches the lines. */}
-      <View style={{ flex: 1, paddingVertical: 10 }}>
+      <View style={{ flex: 1, paddingVertical: 12 }}>
         <Text style={[type.body, { color: t.text }, monoTitle && styles.monoTitle]}>{title}</Text>
-        {subtitle ? <Text style={[type.sub, { color: t.muted, marginTop: 1 }]}>{subtitle}</Text> : null}
+        {subtitle ? <Text style={[type.sub, { color: t.muted, marginTop: 2 }]}>{subtitle}</Text> : null}
       </View>
       {/* A trailing value is 1 or 2 words; anything longer belongs in the subtitle, so the title keeps its width. */}
       {value ? (
-        <Text numberOfLines={2} style={[type.body, type.number, { color: t.muted, flexShrink: 1, maxWidth: '50%', textAlign: 'right', paddingVertical: 10 }, mono && styles.mono]}>
+        <Text numberOfLines={2} style={[type.body, type.number, { color: t.muted, flexShrink: 1, maxWidth: '50%', textAlign: 'right', paddingVertical: 12 }, mono && styles.mono]}>
           {value}
         </Text>
       ) : null}
@@ -713,11 +728,11 @@ export function ListRow({
     <>
       {/* A choice row keeps a fixed slot for its tick, so values line up whether ticked or not. */}
       {selected != null && noChevron ? (
-        <View style={styles.tick}>{selected ? <Icon name="check" size={17} color={t.accentText} /> : null}</View>
+        <View style={styles.tick}>{selected ? <Icon name="check" size={18} color={t.accentText} /> : null}</View>
       ) : selected ? (
-        <Icon name="check" size={17} color={t.accentText} />
+        <Icon name="check" size={18} color={t.accentText} />
       ) : null}
-      {interactive && !noChevron && selected == null ? <Icon name="chevron-right" size={13} color={t.faint} /> : null}
+      {interactive && !noChevron && selected == null ? <Icon name="chevron-right" size={16} color={t.faint} /> : null}
     </>
   );
   const state = selected != null || expanded != null ? { ...(selected != null ? { checked: selected } : null), ...(expanded != null ? { expanded } : null) } : undefined;
@@ -781,7 +796,7 @@ export function ListRow({
 }
 
 // One of the 4 main jobs (Diagnose, Customise, Service, Live data): a full-width
-// card with the tool's own colour square, the title, a status line and a
+// card with the tool's square, the title, a status line and a
 // chevron. onPress opens the job and covers the head only; children (stats,
 // buttons) sit below it as their own controls. tone washes the card with the
 // state colour, as GlowCard does; without it the card is plain surface. Without
@@ -811,14 +826,14 @@ export function JobCard({
   const t = useTheme();
   const head = (
     <>
-      <View style={[styles.jobIcon, { backgroundColor: t[colour] }]}>
-        <Icon name={icon} size={24} color={onTool(colour, t)} />
+      <View style={[styles.jobIcon, { backgroundColor: toolSquare(colour, t).bg }]}>
+        <Icon name={icon} size={22} color={toolSquare(colour, t).fg} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={[type.title3, { color: t.text }]}>{title}</Text>
         {status ? <Text style={[type.sub, { color: statusTone === 'danger' ? t.danger : statusTone === 'ok' ? t.ok : t.muted, marginTop: 2 }, statusTone && { fontWeight: '600' }]}>{status}</Text> : null}
       </View>
-      {onPress ? <Icon name="chevron-right" size={13} color={t.faint} /> : null}
+      {onPress ? <Icon name="chevron-right" size={16} color={t.faint} /> : null}
     </>
   );
   const top = onPress ? (
@@ -829,7 +844,7 @@ export function JobCard({
         tap();
         onPress();
       }}
-      style={({ pressed }) => [styles.jobHead, { opacity: pressed ? 0.7 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] }]}
+      style={({ pressed }) => [styles.jobHead, { opacity: pressed ? PRESS_OPACITY : 1 }]}
     >
       {head}
     </Pressable>
@@ -897,17 +912,17 @@ export function ToggleRow({
       style={[styles.listRow, { opacity: disabled ? 0.45 : 1 }]}
     >
       {icon ? (
-        <View style={[styles.rowIcon, { backgroundColor: iconColour ? t[iconColour] : t.sunken }]}>
-          <Icon name={icon} size={17} color={iconColour ? onTool(iconColour, t) : t.muted} />
+        <View style={[styles.rowIcon, { backgroundColor: iconColour ? toolSquare(iconColour, t).bg : t.sunken }]}>
+          <Icon name={icon} size={18} color={iconColour ? toolSquare(iconColour, t).fg : t.muted} />
         </View>
       ) : null}
       <View style={[styles.rowMain, { borderColor: t.border, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth }]}>
-        <View style={{ flex: 1, paddingVertical: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flex: 1, paddingVertical: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={[type.body, { color: t.text, flexShrink: 1 }]}>{title}</Text>
             {badge ? <Pill text={badge} tone="accent" /> : null}
           </View>
-          {subtitle ? <Text style={[type.sub, { color: t.muted, marginTop: 1 }]}>{subtitle}</Text> : null}
+          {subtitle ? <Text style={[type.sub, { color: t.muted, marginTop: 2 }]}>{subtitle}</Text> : null}
         </View>
         <Toggle value={value} onChange={onChange} disabled={disabled} hidden />
       </View>
@@ -1091,7 +1106,7 @@ export function Chip({
         tap();
         onPress();
       }}
-      style={({ pressed }) => [styles.chip, tall && styles.chipTall, { backgroundColor: bg, borderColor: selected ? 'transparent' : t.outline, opacity: disabled ? 0.4 : pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.chip, tall && styles.chipTall, { backgroundColor: bg, borderColor: selected ? 'transparent' : t.outline, opacity: disabled ? 0.4 : pressed ? PRESS_OPACITY : 1 }]}
     >
       <Text style={[type.sub, type.number, { color: fg, fontWeight: '600' }, mono && { fontFamily: MONO }]}>{label}</Text>
       {count != null ? <Text style={[type.small, type.number, { color: selected ? t.onAccent : t.muted }]}>{count.toLocaleString('en-GB')}</Text> : null}
@@ -1186,7 +1201,7 @@ export function Segmented<T extends string>({
             </Text>
             {o.badge ? (
               <View style={[styles.segmentBadge, { backgroundColor: t.danger }]}>
-                <Text style={[type.caption, type.number, { color: t.onDanger, fontWeight: '700' }]}>{o.badge}</Text>
+                <Text style={[type.caption, type.number, { color: t.onDanger, fontWeight: '600' }]}>{o.badge}</Text>
               </View>
             ) : null}
           </Pressable>
@@ -1213,7 +1228,7 @@ export function Stepper({ value, onStep, disabled, width = 78, noLower, noHigher
         tap();
         onStep(d);
       }}
-      style={({ pressed }) => [styles.stepButton, { backgroundColor: t.accentSoft, opacity: off ? 0.4 : pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.stepButton, { backgroundColor: t.accentSoft, opacity: off ? 0.4 : pressed ? PRESS_OPACITY : 1 }]}
     >
       <Text style={[type.heading, { color: t.accentText }]}>{d < 0 ? '−' : '+'}</Text>
     </Pressable>
@@ -1406,7 +1421,7 @@ export function ProgressBar({ value, label, done, total, startedAt }: { value: n
       anim.setValue(pct);
       return undefined;
     }
-    const run = Animated.timing(anim, { toValue: pct, duration: 400, easing: Easing.out(Easing.exp), useNativeDriver: true });
+    const run = Animated.timing(anim, { toValue: pct, duration: DUR_ENTER, easing: EASE, useNativeDriver: true });
     run.start();
     return () => run.stop();
   }, [pct, anim, reduce]);
@@ -1433,7 +1448,7 @@ export function ProgressBar({ value, label, done, total, startedAt }: { value: n
         <Animated.View style={{ height: 4, backgroundColor: t.accent, transformOrigin: 'left', transform: [{ scaleX: anim }] }} />
       </View>
       {counts || (startedAt && eta) ? (
-        <Text style={[type.small, type.number, { color: t.muted, marginTop: 6 }]}>
+        <Text style={[type.small, type.number, { color: t.muted, marginTop: 8 }]}>
           {[counts, startedAt ? (eta ?? (counts ? 'working out the time left' : null)) : null].filter(Boolean).join(' · ')}
         </Text>
       ) : null}
@@ -1447,7 +1462,7 @@ export function ScanPulse({ active, size = 120, colour, children }: { active: bo
   const t = useTheme();
   const c = colour ?? t.accent;
   const reduce = useReduceMotion();
-  const rings = React.useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
+  const rings = React.useRef([0, 1].map(() => new Animated.Value(0))).current;
   React.useEffect(() => {
     if (!active || reduce) {
       rings.forEach((r) => r.setValue(0));
@@ -1456,8 +1471,8 @@ export function ScanPulse({ active, size = 120, colour, children }: { active: bo
     const loops = rings.map((r, i) =>
       Animated.loop(
         Animated.sequence([
-          Animated.delay(i * 600),
-          Animated.timing(r, { toValue: 1, duration: 1800, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+          Animated.delay(i * 900),
+          Animated.timing(r, { toValue: 1, duration: 1800, easing: EASE, useNativeDriver: true }),
           Animated.timing(r, { toValue: 0, duration: 0, useNativeDriver: true }),
         ]),
       ),
@@ -1476,9 +1491,9 @@ export function ScanPulse({ active, size = 120, colour, children }: { active: bo
             width: core,
             height: core,
             borderRadius: core / 2,
-            borderWidth: 2,
+            borderWidth: 1.5,
             borderColor: c,
-            opacity: r.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.55, 0] }),
+            opacity: r.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.35, 0] }),
             transform: [{ scale: r.interpolate({ inputRange: [0, 1], outputRange: [1, size / core] }) }],
           }}
         />
@@ -1497,7 +1512,7 @@ export function Arrive({ children, style }: { children: React.ReactNode; style?:
   const reduce = useReduceMotion();
   const v = React.useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: reduce ? 0 : 420, easing: Easing.out(Easing.exp), useNativeDriver: true }).start();
+    Animated.timing(v, { toValue: 1, duration: reduce ? 0 : DUR_ENTER, easing: EASE, useNativeDriver: true }).start();
   }, [v, reduce]);
   return (
     <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>
@@ -1522,7 +1537,7 @@ export function NeedsConnection({ what, title }: { what?: string; title?: string
 }
 
 const styles = StyleSheet.create({
-  sheetWeb: { marginTop: 60, borderTopLeftRadius: 14, borderTopRightRadius: 14, overflow: 'hidden' },
+  sheetWeb: { marginTop: 60, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, overflow: 'hidden' },
   sheetBar: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: space.lg, borderBottomWidth: StyleSheet.hairlineWidth },
   barButton: { width: 80, minHeight: 44, justifyContent: 'center' },
   column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
@@ -1531,36 +1546,36 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, padding: space.lg, marginBottom: space.lg },
   group: { borderRadius: radius.lg, overflow: 'hidden' },
   groupPadded: { padding: space.lg },
-  label: { marginLeft: space.lg, marginBottom: 6 },
-  labelRow: { flexDirection: 'row', alignItems: 'center', marginLeft: space.lg, marginRight: space.xs, marginBottom: 2, marginTop: -6 },
+  label: { marginLeft: space.lg, marginBottom: space.sm },
+  labelRow: { flexDirection: 'row', alignItems: 'center', marginLeft: space.lg, marginRight: space.xs, marginBottom: 2, marginTop: -4 },
   stepNum: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: -1 },
   step: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start', marginBottom: space.sm },
-  field: { borderRadius: radius.field, borderWidth: 1, paddingHorizontal: space.md, paddingVertical: 10, minHeight: 44 },
+  field: { borderRadius: radius.field, borderWidth: 1, paddingHorizontal: space.md, paddingVertical: 12, minHeight: 44 },
   fieldMultiline: { minHeight: 90, textAlignVertical: 'top' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1 },
-  chipTall: { minHeight: 44, borderRadius: 22 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36, paddingHorizontal: space.lg, borderRadius: 10, borderWidth: 1 },
+  chipTall: { minHeight: 44, borderRadius: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chipScroll: { flexGrow: 0, marginBottom: space.lg },
   chipScrollContent: { gap: space.sm, paddingVertical: space.xs },
   segmented: { flexDirection: 'row', borderRadius: radius.field, borderWidth: 1, padding: 2, minHeight: 50 },
-  segment: { flex: 1, minHeight: 44, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: space.xs, overflow: 'hidden' },
+  segment: { flex: 1, minHeight: 44, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: space.xs, overflow: 'hidden' },
   segmentWash: { borderRadius: 8 },
-  segmentBadge: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  segmentBadge: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   stepButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   tick: { width: 20, alignItems: 'flex-end' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  helpButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 5 },
+  helpButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: space.xs },
   helpLabel: { marginTop: space.lg, marginBottom: space.sm },
 
   helpBar: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: space.lg, borderBottomWidth: StyleSheet.hairlineWidth },
   helpBarSide: { width: 70, minHeight: 44, justifyContent: 'center' },
   grabber: { width: 36, height: 5, borderRadius: 3, alignSelf: 'center', marginTop: space.sm },
   helpSheet: { maxHeight: '85%', width: '100%', maxWidth: 640, alignSelf: 'center', borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, overflow: 'hidden' },
-  groupFooter: { marginHorizontal: space.lg, marginTop: 6 },
+  groupFooter: { marginHorizontal: space.lg, marginTop: space.sm },
   button: {
-    minHeight: 50,
-    borderRadius: 25,
+    minHeight: 48,
+    borderRadius: 12,
     paddingHorizontal: space.xl,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1568,12 +1583,12 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   ghost: { minHeight: 44, paddingHorizontal: space.md },
-  compact: { minHeight: 44, paddingHorizontal: space.md, gap: 6 },
-  compactText: { fontSize: 15, letterSpacing: -0.24 },
-  buttonText: { fontSize: 17, fontWeight: '600', letterSpacing: -0.41, flexShrink: 1, textAlign: 'center' },
-  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
-  pillText: { fontSize: 13, fontWeight: '600', letterSpacing: -0.08 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, gap: space.md },
+  compact: { minHeight: 44, paddingHorizontal: space.md, gap: 8 },
+  compactText: { fontSize: 15, letterSpacing: 0 },
+  buttonText: { fontSize: 17, fontWeight: '600', letterSpacing: 0, flexShrink: 1, textAlign: 'center' },
+  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 6, paddingHorizontal: space.sm, paddingVertical: space.xs },
+  pillText: { fontSize: 13, fontWeight: '600', letterSpacing: 0 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, gap: space.md },
   rowValue: { flexShrink: 1, textAlign: 'right', fontVariant: ['tabular-nums'] },
   mono: { fontFamily: MONO, fontSize: 14 },
   monoTitle: { fontFamily: MONO, fontSize: 16 },
@@ -1582,14 +1597,14 @@ const styles = StyleSheet.create({
   rowPress: { flex: 1, flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', paddingLeft: space.lg, minHeight: 50 },
   rowRight: { alignSelf: 'stretch', justifyContent: 'center', paddingLeft: space.sm, paddingRight: space.lg },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'stretch', minHeight: 50, paddingRight: space.lg, marginLeft: 0 },
-  rowIcon: { width: 30, height: 30, borderRadius: 7, alignItems: 'center', justifyContent: 'center', marginRight: space.md },
+  rowIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginRight: space.md },
   job: { borderRadius: radius.lg, padding: space.lg, marginBottom: space.md },
   jobHead: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
   jobIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   notice: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', borderRadius: radius.md, padding: space.md, marginBottom: space.lg },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.field, borderWidth: 1, paddingHorizontal: 8, minHeight: 44 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.field, borderWidth: 1, paddingHorizontal: 8, minHeight: 44 },
   scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end', paddingHorizontal: space.sm },
-  sheet: { borderRadius: 14, overflow: 'hidden' },
+  sheet: { borderRadius: radius.lg, overflow: 'hidden' },
   sheetMessage: { paddingHorizontal: space.lg, paddingVertical: space.lg },
   sheetButton: { minHeight: 57, alignItems: 'center', justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth },
   sheetButtonText: { fontSize: 20, letterSpacing: 0.38 },
@@ -1605,17 +1620,22 @@ export function ModuleRing({ states, size = 170, children }: { states: RingState
   const t = useTheme();
   const reduce = useReduceMotion();
   const pulse = React.useRef(new Animated.Value(0)).current;
+  // The loop runs only while a module is being asked, and stops when the check ends.
+  const scanning = states.includes('current');
   React.useEffect(() => {
-    if (reduce) return undefined;
+    if (reduce || !scanning) {
+      pulse.setValue(0);
+      return undefined;
+    }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0, duration: 600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 600, easing: EASE, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0, duration: 600, easing: EASE, useNativeDriver: true }),
       ]),
     );
     loop.start();
     return () => loop.stop();
-  }, [pulse, reduce]);
+  }, [pulse, reduce, scanning]);
   const n = Math.max(1, states.length);
   const dot = Math.max(6, Math.min(12, (Math.PI * size) / n - 4));
   const r = size / 2 - dot;

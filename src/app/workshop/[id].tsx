@@ -736,16 +736,16 @@ export default function ControlModule() {
 const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg, marginBottom: space.lg },
   addr: { width: 52, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  addrText: { ...type.title3, fontWeight: '800', fontFamily: MONO },
+  addrText: { ...type.title3, fontWeight: '500', fontFamily: MONO },
 
   pad: { padding: space.lg },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.md },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, borderTopWidth: StyleSheet.hairlineWidth, gap: space.sm },
-  value: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingVertical: 11, gap: space.sm },
-  setting: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: 11 },
+  value: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingVertical: 12, gap: space.sm },
+  setting: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: 12 },
   didRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 
-  bytes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: space.md },
+  bytes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: space.md },
   byte: { width: 44, alignItems: 'center', paddingVertical: 4, borderRadius: radius.sm, borderWidth: 1.5 },
   ready: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.lg, padding: space.md, paddingLeft: space.lg, marginBottom: space.lg },
 });

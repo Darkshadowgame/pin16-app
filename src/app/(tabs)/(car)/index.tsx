@@ -348,7 +348,7 @@ function Stat({ icon, label, value, tone, onPress, note }: { icon: IconName; lab
     <Pressable accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={`${label}: ${value}${note ? ` ${note}` : ''}`} disabled={!onPress} onPress={onPress} style={[styles.stat, large && styles.statLarge, { backgroundColor: t.bg + '66' }]}>
       <Icon name={icon} size={16} color={c} />
       <Text style={[type.caption, { color: t.muted, marginTop: 4 }]}>{label}</Text>
-      <Text style={[type.sub, type.number, { color: t.text, fontWeight: '700' }]} numberOfLines={large ? undefined : 1} adjustsFontSizeToFit={!large} minimumFontScale={0.85}>
+      <Text style={[type.sub, type.number, { color: t.text, fontWeight: '600' }]} numberOfLines={large ? undefined : 1} adjustsFontSizeToFit={!large} minimumFontScale={0.85}>
         {value}
       </Text>
       {note ? (

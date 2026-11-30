@@ -48,9 +48,6 @@ describe.each(Object.entries(themes))('%s theme contrast (WCAG AA, 4.5:1)', (_na
     ['surface', parse(t.surface).rgb],
     ['raised', parse(t.raised).rgb],
     ['sunken', parse(t.sunken).rgb],
-    ['glowBrand', parse(t.glowBrand[0]).rgb],
-    ['glowOk', parse(t.glowOk[0]).rgb],
-    ['glowFault', parse(t.glowFault[0]).rgb],
   ];
   for (const token of TEXT) {
     for (const [gname, g] of grounds) {
@@ -86,6 +83,9 @@ describe.each(Object.entries(themes))('%s theme control contrast (WCAG 1.4.11, 3
   });
   it('glyph on the red tool square', () => {
     expect(ratio(parse(t.onRed).rgb, parse(t.red).rgb)).toBeGreaterThanOrEqual(3);
+  });
+  it('glyph on the neutral tool square', () => {
+    expect(ratio(parse(t.toolFg).rgb, parse(t.toolBg).rgb)).toBeGreaterThanOrEqual(4.5);
   });
   it('white mark on the tab badge', () => {
     expect(ratio(parse('#FFFFFF').rgb, parse(t.badge).rgb)).toBeGreaterThanOrEqual(4.5);

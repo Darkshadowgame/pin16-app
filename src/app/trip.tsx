@@ -223,7 +223,7 @@ function Awake() {
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 48, lineHeight: 56, fontWeight: '700', letterSpacing: -1 },
+  big: { fontSize: 48, lineHeight: 56, fontWeight: '500', letterSpacing: -1 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space.md, rowGap: space.md },
   stat: { width: '50%' },
 });

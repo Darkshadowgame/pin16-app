@@ -87,7 +87,7 @@ export default function Fuses() {
             iconColour="grey"
             title="Notes on this list"
             subtitle={notes ? undefined : `${car.caveats.length} note${car.caveats.length === 1 ? '' : 's'} on where this list comes from and where it may differ`}
-            expanded={notes} right={<Icon name={notes ? 'chevron-up' : 'chevron-down'} size={13} color={t.faint} />}
+            expanded={notes} right={<Icon name={notes ? 'chevron-up' : 'chevron-down'} size={16} color={t.faint} />}
             noChevron
             onPress={() => setNotes(!notes)}
           />
@@ -146,7 +146,7 @@ function CarPicker({ onPick, exclude }: { onPick: (id: string) => void; exclude?
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.lg },
-  fuse: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 10, paddingHorizontal: space.lg },
-  id: { minWidth: 44, alignItems: 'center', paddingVertical: 3, paddingHorizontal: 6, borderRadius: radius.sm },
+  fuse: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 12, paddingHorizontal: space.lg },
+  id: { minWidth: 44, alignItems: 'center', paddingVertical: 4, paddingHorizontal: 8, borderRadius: radius.sm },
   pick: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
 });

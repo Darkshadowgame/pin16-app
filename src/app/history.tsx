@@ -5,7 +5,7 @@ import { HISTORY_LABEL, HistoryEntry, HistoryKind, loadHistory, onHistory, remov
 import { diffScans, previousFull } from '../diag/scanDiff';
 import { useSettings } from '../settings';
 import { useConnection } from '../state';
-import { MONO, onTool, radius, space, type, useTheme } from '../theme';
+import { MONO, radius, space, toolSquare, type, useTheme } from '../theme';
 import { Chips, ConfirmSheet, Group, Icon, ListRow, Pill, Screen, tap, tool, ToolId, TOOLS } from '../ui';
 import { faultLabel } from '../diag/faults';
 import { clockText, dateText } from '../timeText';
@@ -120,7 +120,7 @@ export default function History() {
 
       {list && !shown.length ? (
         <View style={{ alignItems: 'center', paddingVertical: space.xxl }}>
-          <Icon name="progress-clock" size={40} color={t.faint} />
+          <Icon name="progress-clock" size={28} color={t.faint} />
           <Text style={[type.heading, { color: t.text, marginTop: space.md }]}>No entries yet</Text>
           <Text style={[type.sub, { color: t.muted, textAlign: 'center', marginTop: 4 }]}>Run a health check and it is saved here, with every fault, so you can look back any time.</Text>
         </View>
@@ -155,22 +155,22 @@ export default function History() {
                 }}
                 style={({ pressed }) => [styles.entry, { borderColor: t.border, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }, pressed && { backgroundColor: t.raised }]}
               >
-                <View style={[styles.icon, { backgroundColor: t[TOOLS[KIND_TOOL[e.kind]].colour] }]}>
-                  <Icon name={TOOLS[KIND_TOOL[e.kind]].icon} size={17} color={onTool(TOOLS[KIND_TOOL[e.kind]].colour, t)} />
+                <View style={[styles.icon, { backgroundColor: toolSquare(TOOLS[KIND_TOOL[e.kind]].colour, t).bg }]}>
+                  <Icon name={TOOLS[KIND_TOOL[e.kind]].icon} size={18} color={toolSquare(TOOLS[KIND_TOOL[e.kind]].colour, t).fg} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                     <Text style={[type.heading, { color: t.text, flex: 1 }]}>{e.title}</Text>
                     <Text style={[type.small, type.number, { color: t.muted }]}>{time(e.at)}</Text>
                   </View>
-                  <Text style={[type.small, { color: t.muted, marginTop: 1 }]}>
+                  <Text style={[type.small, { color: t.muted, marginTop: 2 }]}>
                     {HISTORY_LABEL[e.kind]}
                     {e.detail ? ` · ${e.detail}` : ''}
                     {miles(e.odometerKm) ? ` · ${miles(e.odometerKm)}` : ''}
                   </Text>
                   {/* The title already gives the fault count; these say how it compares with the check before. */}
                   {e.kind === 'scan' && (diff?.added || diff?.recurring || goneCount) ? (
-                    <View style={{ flexDirection: 'row', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                    <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                       {diff?.added ? <Pill text={`${diff.added} new`} tone="danger" /> : null}
                       {diff?.recurring ? <Pill text={`${diff.recurring} seen before`} /> : null}
                       {goneCount ? <Pill text={`${goneCount} cleared`} tone="ok" /> : null}
@@ -182,7 +182,7 @@ export default function History() {
                     </Text>
                   ) : null}
                   {expanded && (e.faults?.length || gone.length) ? (
-                    <View style={{ marginTop: space.sm, gap: 6 }}>
+                    <View style={{ marginTop: space.sm, gap: 8 }}>
                       {(e.faults ?? []).map((f, k) => (
                         <Pressable
                           key={`${f.module}-${f.code}-${k}`}
@@ -262,7 +262,7 @@ export default function History() {
 
 const styles = StyleSheet.create({
   entry: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
-  icon: { width: 30, height: 30, borderRadius: 7, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  icon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   delete: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: space.xs },
   fault: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.sm },
 });

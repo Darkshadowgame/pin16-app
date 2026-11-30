@@ -398,26 +398,26 @@ export default function Diagnostics() {
   if (showSaved && !busy) {
     return (
       <Screen>
+        {/* Clearing sits first, above the saved result, so it never needs a scroll. */}
+        {saved && (saved.faults?.length || conn.info.milOn) ? (
+          <Button
+            label="Clear all faults"
+            icon="broom"
+            variant="danger"
+            onPress={() => {
+              clearAfterCheck.current = true;
+              setShowSaved(false);
+              void scan();
+            }}
+            style={{ marginBottom: space.lg }}
+          />
+        ) : null}
         {saved ? <LastScan vin={vehicle.vin} entry={saved} limit={60} /> : <Notice icon="information-outline" text="No health check is saved for this car yet." />}
         {savedDiff ? <ScanChanges diff={savedDiff} /> : null}
         {/* What to do next with the saved result, as under a new check. */}
         {saved ? (
           <Group>
-            {saved.faults?.length || conn.info.milOn ? (
-              <ListRow
-                first
-                icon="broom"
-                iconColour={TOOLS.clear.colour}
-                title="Clear all faults"
-                subtitle="Checks the car again first, then asks before clearing"
-                onPress={() => {
-                  clearAfterCheck.current = true;
-                  setShowSaved(false);
-                  void scan();
-                }}
-              />
-            ) : null}
-            <ListRow first={!(saved.faults?.length || conn.info.milOn)} icon="file-document-outline" iconColour={TOOLS.report.colour} title="Make health report" onPress={() => router.push('/report')} />
+            <ListRow first icon="file-document-outline" iconColour={TOOLS.report.colour} title="Make health report" onPress={() => router.push('/report')} />
             <ListRow icon="clipboard-list-outline" iconColour={TOOLS.mot.colour} title="MOT check" subtitle={recentHealthCheck(saved) ? 'Can use this health check' : undefined} onPress={() => router.push('/mot')} />
           </Group>
         ) : null}
@@ -581,7 +581,10 @@ export default function Diagnostics() {
         )}
       </GlowCard>
 
-      {error ? <Notice tone="danger" icon="alert-circle-outline" text={error} /> : null}
+      {/* Straight under the result, so clearing never needs a scroll past the module list. */}
+      {clearAll}
+
+      {error ?<Notice tone="danger" icon="alert-circle-outline" text={error} /> : null}
       {message ? <Notice tone="ok" icon="check" text={message} /> : null}
       {!scanning && obd && withModules && answered === 0 ? (
         <Notice
@@ -641,7 +644,6 @@ export default function Diagnostics() {
               ) : null}
             </Group>
           ) : null}
-          {clearAll}
           {!scanning && missing.some((d) => results[d.id]?.error === SECOND_BUS_ADAPTER_TEXT) ? <Notice icon="information-outline" text={SECOND_BUS_NOTICE} /> : null}
           {missing.length && !scanning ? (
             <Group
@@ -658,7 +660,7 @@ export default function Diagnostics() {
                 // Opens and closes in place: an up or down chevron, not the one that goes to another page.
                 noChevron
                 expanded={showMissing}
-                right={<Icon name={showMissing ? 'chevron-up' : 'chevron-down'} size={13} color={t.faint} />}
+                right={<Icon name={showMissing ? 'chevron-up' : 'chevron-down'} size={16} color={t.faint} />}
                 onPress={() => setShowMissing((v) => !v)}
               />
             </Group>
@@ -739,7 +741,6 @@ export default function Diagnostics() {
                 : 'Your car uses an older protocol, so only the standard engine check is available.'
             }
           />
-          {clearAll}
           {after}
         </>
       )}
@@ -898,7 +899,7 @@ function ModuleBlock({
         right={
           <View style={styles.reading}>
             {pill}
-            {expandable ? <Icon name={open ? 'chevron-up' : 'chevron-down'} size={13} color={t.faint} /> : null}
+            {expandable ? <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={t.faint} /> : null}
           </View>
         }
         noChevron

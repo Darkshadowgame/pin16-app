@@ -59,7 +59,7 @@ export default function CarReference() {
           first
           title={f.title}
           subtitle={f.codes.length ? f.codes.join(', ') : f.symptoms}
-          expanded={shown} right={<Icon name={shown ? 'chevron-up' : 'chevron-down'} size={13} color={t.faint} />}
+          expanded={shown} right={<Icon name={shown ? 'chevron-up' : 'chevron-down'} size={16} color={t.faint} />}
           noChevron
           onPress={() => setOpen(shown ? null : i)}
         />
@@ -146,6 +146,6 @@ export default function CarReference() {
 
 const styles = StyleSheet.create({
   fact: { paddingHorizontal: space.lg, paddingVertical: space.sm + 2, gap: 4 },
-  detail: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: 6 },
+  detail: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: 8 },
   kv: { flexDirection: 'row', gap: space.sm },
 });

@@ -12,7 +12,7 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="(car)">
         <NativeTabs.Trigger.Icon sf={{ default: 'car', selected: 'car.fill' }} md="directions_car" />
         <NativeTabs.Trigger.Label>Car</NativeTabs.Trigger.Label>
-        {conn.info?.milOn ? <NativeTabs.Trigger.Badge>!</NativeTabs.Trigger.Badge> : null}
+        {conn.info?.milOn ? <NativeTabs.Trigger.Badge>{conn.info.storedCount > 0 ? String(conn.info.storedCount) : '\u2022'}</NativeTabs.Trigger.Badge> : null}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(lookup)">
         <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />

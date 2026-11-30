@@ -408,7 +408,7 @@ export default function Performance() {
         <Text style={[type.label, { color: t.muted }]}>Speed</Text>
         <Text
           accessibilityLabel={kmh == null ? 'Speed: no reading' : `Speed ${shown} ${settings.speed}`}
-          style={[{ fontSize: 56, lineHeight: 62, fontWeight: '700', letterSpacing: -1, color: t.text }, type.number]}
+          style={[{ fontSize: 56, lineHeight: 62, fontWeight: '500', letterSpacing: -1, color: t.text }, type.number]}
         >
           {shown}
           <Text style={[type.title3, { color: t.muted }]}> {settings.speed}</Text>

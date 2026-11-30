@@ -100,14 +100,14 @@ export default function Boost() {
           <View style={[styles.chart, { backgroundColor: t.surface }]}>
             <View style={styles.legend}>
               {/* Line swatches as the chart draws them: dashed for requested, solid for actual. */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                <View style={{ flexDirection: 'row', gap: 3 }} accessible={false}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <View style={{ flexDirection: 'row', gap: 4 }} accessible={false}>
                   <View style={{ width: 5, height: 2, backgroundColor: t.muted }} />
                   <View style={{ width: 5, height: 2, backgroundColor: t.muted }} />
                 </View>
                 <Text style={[type.caption, { color: t.muted }]}>Requested</Text>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <View style={{ width: 13, height: 2, backgroundColor: t.accentText }} accessible={false} />
                 <Text style={[type.caption, { color: t.accentText }]}>Actual</Text>
               </View>

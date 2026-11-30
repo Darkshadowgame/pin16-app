@@ -7,14 +7,22 @@ import { SANS, Theme, useTheme } from '../theme';
 import { decimate, LogMarker, Series } from './format';
 import { projectRoute, routeIndexAt, RoutePoint } from './gps';
 
-// One colour per value, from the app's tool colours.
+// One accent in a chart: the lead series is orange, the rest are neutral steps.
+// Past four series the steps repeat, told apart by a dash (chartDash).
 export function chartColours(t: Theme): string[] {
-  return [t.blue, t.gold, t.green, t.purple, t.teal, t.red, t.indigo, t.grey];
+  return [t.accent, t.text, t.muted, t.faint];
+}
+
+export function chartDash(i: number): string | undefined {
+  const round = Math.floor(i / 4);
+  return round === 0 ? undefined : round === 1 ? '6,3' : '2,3';
 }
 
 export interface ChartLine {
   series: Series;
   colour: string;
+  // Dash pattern for a series that repeats a neutral step.
+  dash?: string;
   // The value range drawn from bottom to top.
   lo: number;
   hi: number;
@@ -87,7 +95,7 @@ export const LogChart = React.memo(function LogChart({
       const range = l.hi - l.lo || 1;
       const xy: { x: number; y: number }[] = [];
       for (let i = 0; i < s.t.length; i++) xy.push({ x: (s.t[i] / span) * width, y: PAD_Y + (1 - (s.v[i] - l.lo) / range) * h });
-      return { colour: l.colour, points: xy.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '), dot: xy.length === 1 ? xy[0] : null };
+      return { colour: l.colour, dash: l.dash, points: xy.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '), dot: xy.length === 1 ? xy[0] : null };
     });
   }, [lines, width, height, span]);
 
@@ -110,7 +118,7 @@ export const LogChart = React.memo(function LogChart({
               <React.Fragment key={m.n}>
                 <Line x1={x} x2={x} y1={0} y2={height} stroke={t.accent} strokeWidth={1} strokeDasharray="3,3" />
                 <Rect x={x + 2} y={2} width={m.n > 9 ? 18 : 12} height={14} rx={4} fill={t.accent} />
-                <SvgText x={x + (m.n > 9 ? 11 : 8)} y={13} fontFamily={SANS} fontSize={10} fontWeight="700" fill={t.onAccent} textAnchor="middle">
+                <SvgText x={x + (m.n > 9 ? 11 : 8)} y={13} fontFamily={SANS} fontSize={10} fontWeight="600" fill={t.onAccent} textAnchor="middle">
                   {String(m.n)}
                 </SvgText>
               </React.Fragment>
@@ -120,7 +128,7 @@ export const LogChart = React.memo(function LogChart({
             p.dot ? (
               <Rect key={i} x={p.dot.x - 2} y={p.dot.y - 2} width={4} height={4} fill={p.colour} />
             ) : (
-              <Polyline key={i} points={p.points} fill="none" stroke={p.colour} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
+              <Polyline key={i} points={p.points} fill="none" stroke={p.colour} strokeDasharray={p.dash} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
             ),
           )}
           {cx != null ? <Line x1={cx} x2={cx} y1={0} y2={height} stroke={t.text} strokeWidth={1.25} /> : null}
@@ -219,8 +227,8 @@ export const RouteView = React.memo(function RouteView({
     >
       {width && pts.length ? (
         <Svg width={width} height={height}>
-          {pts.length > 1 ? <Polyline points={line} fill="none" stroke={t.blue} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" /> : null}
-          <Circle cx={pts[0].x} cy={pts[0].y} r={6} fill={t.green} stroke={t.surface} strokeWidth={2} />
+          {pts.length > 1 ? <Polyline points={line} fill="none" stroke={t.text} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" /> : null}
+          <Circle cx={pts[0].x} cy={pts[0].y} r={6} fill={t.muted} stroke={t.surface} strokeWidth={2} />
           {pts.length > 1 ? <Rect x={end.x - 5} y={end.y - 5} width={10} height={10} rx={2} fill={t.text} stroke={t.surface} strokeWidth={2} /> : null}
           {markers.map((m) => {
             const p = pts[routeIndexAt(route, m.t)];
@@ -228,7 +236,7 @@ export const RouteView = React.memo(function RouteView({
             return (
               <React.Fragment key={m.n}>
                 <Circle cx={p.x} cy={p.y} r={8} fill={t.accent} />
-                <SvgText x={p.x} y={p.y + 3.5} fontFamily={SANS} fontSize={10} fontWeight="700" fill={t.onAccent} textAnchor="middle">
+                <SvgText x={p.x} y={p.y + 3.5} fontFamily={SANS} fontSize={10} fontWeight="600" fill={t.onAccent} textAnchor="middle">
                   {String(m.n)}
                 </SvgText>
               </React.Fragment>

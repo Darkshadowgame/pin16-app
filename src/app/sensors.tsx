@@ -11,7 +11,7 @@ import { useSettings } from '../settings';
 import { sendBack } from '../share/sendBack';
 import { sendLogNow } from '../share/sendLog';
 import { useConnection } from '../state';
-import { MONO, onTool, radius, space, type, useTheme } from '../theme';
+import { MONO, radius, space, toolSquare, type, useTheme } from '../theme';
 import { Button, GlowCard, Group, Icon, IconName, ListRow, NeedsConnection, Notice, Pill, ProgressBar, ScanPulse, Screen, SearchField, success, tap, Toggle, TOOLS } from '../ui';
 import { useGarage } from '../vehicle/garage';
 import { quickRows, remainingRows, sharedSensorKeys } from '../obd/sharedSensors';
@@ -295,7 +295,7 @@ export default function Sensors() {
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={on ? `Unpin ${r.n}` : `Pin ${r.n} to the top`} hitSlop={10} onPress={() => togglePin(r)} style={{ marginLeft: space.md }}>
           {/* Orange on or off: the star can be tapped either way. */}
-          <Icon name={on ? ('star' as IconName) : 'star-outline'} size={20} color={on ? t.accent : t.accentText} />
+          <Icon name={on ? ('star' as IconName) : 'star-outline'} size={22} color={on ? t.accent : t.accentText} />
         </Pressable>
       </View>
     );
@@ -326,8 +326,8 @@ export default function Sensors() {
       ) : !v.sensorScan ? (
         <GlowCard tone="plain">
           <View style={styles.heroRow}>
-            <View style={[styles.heroIcon, { backgroundColor: t[TOOLS.sensors.colour] }]}>
-              <Icon name={TOOLS.sensors.icon} size={30} color={onTool(TOOLS.sensors.colour)} />
+            <View style={[styles.heroIcon, { backgroundColor: toolSquare(TOOLS.sensors.colour, t).bg }]}>
+              <Icon name={TOOLS.sensors.icon} size={28} color={toolSquare(TOOLS.sensors.colour, t).fg} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[type.title3, { color: t.text }]}>Find my car’s sensors</Text>
@@ -399,7 +399,7 @@ export default function Sensors() {
 const styles = StyleSheet.create({
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.lg },
   heroIcon: { width: 56, height: 56, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-  big: { fontSize: 48, lineHeight: 56, fontWeight: '700', letterSpacing: -1 },
+  big: { fontSize: 48, lineHeight: 56, fontWeight: '500', letterSpacing: -1 },
   sensor: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: space.lg, gap: space.sm },
-  moduleRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: space.lg, gap: space.sm },
+  moduleRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: space.lg, gap: space.sm },
 });

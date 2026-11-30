@@ -282,6 +282,6 @@ export default function Learn() {
 
 const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
-  change: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: 6 },
+  change: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: 8 },
 
 });

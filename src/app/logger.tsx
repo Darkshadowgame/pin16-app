@@ -165,7 +165,7 @@ function Recorder({ client, vehicle }: { client: ElmClient; vehicle: Vehicle }) 
               tap();
               session.current?.mark();
             }}
-            style={({ pressed }) => [styles.marker, { backgroundColor: t.accent, opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+            style={({ pressed }) => [styles.marker, { backgroundColor: t.accent, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
           >
             <Icon name="map-marker-outline" size={28} color={t.onAccent} />
             <Text style={[type.title3, { color: t.onAccent }]}>Marker {status.markers + 1}</Text>
@@ -354,7 +354,7 @@ function OtherCarsLogs() {
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 48, lineHeight: 56, fontWeight: '700', letterSpacing: -1, marginVertical: space.xs },
+  big: { fontSize: 48, lineHeight: 56, fontWeight: '500', letterSpacing: -1, marginVertical: space.xs },
   // A capsule like every button, 96 pt tall so it can be hit without looking.
   marker: { marginTop: space.md, minHeight: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm },
   sheetNote: { fontSize: 13, marginVertical: space.lg, marginLeft: space.lg },

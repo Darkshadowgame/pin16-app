@@ -94,7 +94,7 @@ export default function CarIds() {
           first
           title={`${m.code ? `${m.code} · ` : ''}${m.name}`}
           subtitle={m.part ?? 'No part number read'}
-          expanded={shown} right={<Icon name={shown ? 'chevron-up' : 'chevron-down'} size={13} color={t.faint} />}
+          expanded={shown} right={<Icon name={shown ? 'chevron-up' : 'chevron-down'} size={16} color={t.faint} />}
           noChevron
           onPress={() => setOpen(shown ? null : m.id)}
         />
@@ -206,7 +206,7 @@ export default function CarIds() {
           />
           {packGroups.map((g) => (
             <View key={g}>
-              <Text style={[type.label, { color: t.muted, paddingHorizontal: space.lg, paddingTop: space.md }]}>{g.toUpperCase()}</Text>
+              <Text style={[type.label, { color: t.muted, paddingHorizontal: space.lg, paddingTop: space.md }]}>{g.charAt(0).toUpperCase() + g.slice(1)}</Text>
               {packParts.filter((p) => p.group === g).map(partRow)}
             </View>
           ))}
@@ -253,7 +253,7 @@ export default function CarIds() {
 }
 
 const styles = StyleSheet.create({
-  detail: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: 6 },
+  detail: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: 8 },
   kv: { flexDirection: 'row', gap: space.sm },
   part: { paddingHorizontal: space.lg, paddingVertical: space.sm + 2, gap: 2 },
   field: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: 2 },

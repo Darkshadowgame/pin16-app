@@ -242,5 +242,5 @@ const styles = StyleSheet.create({
   barPeak: { position: 'absolute', top: 0, bottom: 0, width: 2, marginLeft: -1 },
 
   shift: { alignItems: 'center', justifyContent: 'center', zIndex: 10 },
-  shiftText: { fontSize: 72, fontWeight: '800', letterSpacing: -1 },
+  shiftText: { fontSize: 72, fontWeight: '500', letterSpacing: -1 },
 });

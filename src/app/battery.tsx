@@ -285,7 +285,7 @@ export default function Battery() {
     <Screen>
       <GlowCard tone={busy ? 'brand' : 'plain'} style={{ padding: space.xl }}>
         <Text style={[type.label, { color: t.muted }]}>{crankNow ? 'Cranking' : 'Last reading'}</Text>
-        <Text style={[{ fontSize: 56, lineHeight: 62, fontWeight: '700', letterSpacing: -1, color: t.text }, type.number]} accessibilityLabel={shown == null ? 'No reading' : undefined}>
+        <Text style={[{ fontSize: 56, lineHeight: 62, fontWeight: '500', letterSpacing: -1, color: t.text }, type.number]} accessibilityLabel={shown == null ? 'No reading' : undefined}>
           {shown == null ? '–' : shown.toFixed(2)}
           <Text style={[type.title3, { color: t.muted }]}> V</Text>
         </Text>

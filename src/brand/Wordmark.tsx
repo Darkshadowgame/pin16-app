@@ -12,7 +12,7 @@ export function Wordmark({ size = 34, style }: { size?: number; style?: StylePro
     <Text
       accessibilityRole="header"
       accessibilityLabel="Pin16"
-      style={[{ fontSize: size, lineHeight: Math.round(size * 1.2), letterSpacing: -0.02 * size, color: t.text, fontWeight: '600' }, display, style]}
+      style={[{ fontSize: size, lineHeight: Math.round(size * 1.2), letterSpacing: size >= 20 ? -0.02 * size : 0, color: t.text, fontWeight: '600' }, display, style]}
     >
       Pin<Text style={{ color: size < 24 ? t.accentText : t.accent }}>16</Text>
     </Text>

@@ -401,7 +401,7 @@ const LiveTile = React.memo(function LiveTile({
         <Text style={[styles.tileLabel, { color: level ? t.danger : t.muted, flex: 1 }]}>
           {p.label}
         </Text>
-        {rule ? <Icon name={level ? 'bell-ring' : 'bell-outline'} size={13} color={level ? t.danger : t.faint} /> : null}
+        {rule ? <Icon name={level ? 'bell-ring' : 'bell-outline'} size={16} color={level ? t.danger : t.faint} /> : null}
       </View>
       {s && s.last == null ? (
         // Read, but the car sent no value (an O2 sensor's 1.275 V means none).
@@ -1038,9 +1038,9 @@ const styles = StyleSheet.create({
   minmax: { ...type.caption, marginTop: space.xs, fontVariant: ['tabular-nums'] },
   sheetNote: { ...type.small, marginBottom: space.lg, marginLeft: space.lg },
   maker: { borderRadius: radius.lg, padding: space.lg },
-  makerHead: { ...type.sub, fontWeight: '700', marginBottom: space.xs },
-  makerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  makerHead: { ...type.sub, fontWeight: '600', marginBottom: space.xs },
+  makerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },
   makerLabel: { ...type.sub },
   makerSource: { ...type.caption, marginTop: 2 },
-  makerValue: { ...type.sub, fontWeight: '700', fontVariant: ['tabular-nums'], textAlign: 'right' },
+  makerValue: { ...type.sub, fontWeight: '600', fontVariant: ['tabular-nums'], textAlign: 'right' },
 });

@@ -67,7 +67,7 @@ export function SettingRow({
             {tags}
           </View>
           {valueText}
-          <Icon name="chevron-right" size={13} color={t.faint} />
+          <Icon name="chevron-right" size={16} color={t.faint} />
         </Pressable>
         {children ? <View style={styles.extra}>{children}</View> : null}
       </View>

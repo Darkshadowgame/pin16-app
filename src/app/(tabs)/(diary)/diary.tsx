@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { DiaryEntry, loadDiary, removeDiary } from '../../../diary';
 import { diaryCars, entryCarKey, entryCarName } from '../../../diaryCars';
 import { useGarage, vehicleTitle } from '../../../vehicle/garage';
-import { onTool, space, ToolColour, type, useTheme } from '../../../theme';
+import { space, ToolColour, toolSquare, type, useTheme } from '../../../theme';
 import { PinMark } from '../../../brand/PinMark';
 import { GUIDES } from '../../../help';
 import { useSettings } from '../../../settings';
@@ -84,8 +84,8 @@ export default function Diary() {
               <View key={e.id} style={[styles.entry, { borderColor: t.border, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }]}>
                 {/* One element for VoiceOver: the entry reads as a whole; the bin is its own button. */}
                 <View accessible style={styles.entryText}>
-                <View style={[styles.icon, { backgroundColor: t[k.colour] }]}>
-                  <Icon name={k.icon} size={17} color={onTool(k.colour, t)} />
+                <View style={[styles.icon, { backgroundColor: toolSquare(k.colour, t).bg }]}>
+                  <Icon name={k.icon} size={18} color={toolSquare(k.colour, t).fg} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.titleRow}>
@@ -107,7 +107,7 @@ export default function Diary() {
                     tap();
                     setRemove(e);
                   }}
-                  style={({ pressed }) => [styles.delete, { opacity: pressed ? 0.5 : 1 }]}
+                  style={({ pressed }) => [styles.delete, { opacity: pressed ? 0.7 : 1 }]}
                 >
                   <Icon name="trash-can-outline" size={18} color={t.muted} />
                 </Pressable>
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   add: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   entry: { flexDirection: 'row', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg, alignItems: 'flex-start' },
   entryText: { flex: 1, flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  icon: { width: 30, height: 30, borderRadius: 7, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  icon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   delete: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginRight: -space.md },
 });

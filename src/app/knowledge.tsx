@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { KB_KIND_LABEL, KbEntry, KbKind, kbForCar, loadKb, onKb, syncKb } from '../kb';
 import { useConnection } from '../state';
-import { onTool, radius, space, type, useTheme } from '../theme';
+import { radius, space, toolSquare, type, useTheme } from '../theme';
 import { Group, Icon, IconName, ListRow, Notice, Pill, Screen, SearchField, tap, tool } from '../ui';
 import { useGarage, vehicleTitle } from '../vehicle/garage';
 import { loadDiscovery } from '../discover';
@@ -111,7 +111,7 @@ export default function Knowledge() {
 
       {!shown.length ? (
         <View style={{ alignItems: 'center', paddingVertical: space.xxl }}>
-          <Icon name={'book-open-variant' as IconName} size={40} color={t.faint} />
+          <Icon name={'book-open-variant' as IconName} size={28} color={t.faint} />
           <Text style={[type.heading, { color: t.text, marginTop: space.md }]}>No notes yet</Text>
           <Text style={[type.sub, { color: t.muted, textAlign: 'center', marginTop: 4 }]}>Notes for your kind of car arrive here when the app opens.</Text>
         </View>
@@ -133,9 +133,9 @@ export default function Knowledge() {
                   }}
                   style={({ pressed }) => [styles.entry, { borderColor: t.border, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }, pressed && { backgroundColor: t.raised }]}
                 >
-                  {/* A grey square: a note is a fact about the car, not a tool. */}
-                  <View style={[styles.icon, { backgroundColor: t.grey }]}>
-                    <Icon name={KIND_ICON[e.kind]} size={17} color={onTool('grey')} />
+                  {/* A neutral square: a note is a fact about the car, not a tool. */}
+                  <View style={[styles.icon, { backgroundColor: toolSquare(undefined, t).bg }]}>
+                    <Icon name={KIND_ICON[e.kind]} size={18} color={toolSquare(undefined, t).fg} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[type.heading, { color: t.text }]}>{e.title}</Text>
@@ -144,7 +144,7 @@ export default function Knowledge() {
                     </Text>
                     {expanded ? (
                       <View style={{ marginTop: space.sm, gap: 4 }}>
-                        <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+                        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                           <Pill text={e.addedBy === 'ai' ? 'From a web search' : 'Added by owner'} />
                           {e.car.model ? <Pill text={`${e.car.make} ${e.car.model}`} /> : <Pill text={e.car.make} />}
                           {e.car.platform ? <Pill text={e.car.platform} /> : null}
@@ -175,5 +175,5 @@ export default function Knowledge() {
 
 const styles = StyleSheet.create({
   entry: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
-  icon: { width: 30, height: 30, borderRadius: 7, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  icon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
 });

@@ -7,7 +7,7 @@ import { SECTIONS } from '../help';
 import { Settings, toUserUnits, useSettings } from '../settings';
 import { space, type, useTheme } from '../theme';
 import { Body, Button, Card, ConfirmSheet, GuideButton, Group, ListRow, Notice, Screen, Segmented } from '../ui';
-import { chartColours, ChartLine, LogChart, RouteView } from '../logger/Charts';
+import { chartColours, chartDash, ChartLine, LogChart, RouteView } from '../logger/Charts';
 import { routeIndexAt, routeKm, routeOf, toGpx } from '../logger/gps';
 import { DataLog, formatDuration, formatWhen, LogChannel, logRate, Series, seriesOf, statsOf, toCsv, valueAt } from '../logger/format';
 import { deleteLog, loadLog, shareCsv, shareGpx } from '../logger/store';
@@ -93,7 +93,7 @@ export default function LogView() {
       const stats = statsOf(series, log.durationMs);
       const colour = colours[i % colours.length];
       // Built once per log, so dragging the cursor does not rebuild the charts.
-      const line: ChartLine[] = stats ? [{ series, colour, ...chartRange(stats.min, stats.max) }] : [];
+      const line: ChartLine[] = stats ? [{ series, colour, dash: chartDash(i), ...chartRange(stats.min, stats.max) }] : [];
       return { c, series, stats, colour, line };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

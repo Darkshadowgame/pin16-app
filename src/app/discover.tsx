@@ -16,7 +16,7 @@ import { toHex } from '../obd/uds';
 import { useSettings } from '../settings';
 import { canSendAutomatically, sendBack } from '../share/sendBack';
 import { useConnection } from '../state';
-import { MONO, onTool, radius, space, type, useTheme } from '../theme';
+import { MONO, radius, space, toolSquare, type, useTheme } from '../theme';
 import { Button, Field, GlowCard, Group, Icon, ListRow, NeedsConnection, Notice, Pill, ProgressBar, ScanPulse, Screen, success, tap, tool, TOOLS } from '../ui';
 import { useGarage, vehicleTitle } from '../vehicle/garage';
 import { SECTIONS } from '../help';
@@ -286,8 +286,8 @@ export default function Discover() {
       ) : (
         <GlowCard tone="plain">
           <View style={styles.heroRow}>
-            <View style={[styles.heroIcon, { backgroundColor: t[TOOLS.discover.colour] }]}>
-              <Icon name={TOOLS.discover.icon} size={30} color={onTool(TOOLS.discover.colour)} />
+            <View style={[styles.heroIcon, { backgroundColor: toolSquare(TOOLS.discover.colour, t).bg }]}>
+              <Icon name={TOOLS.discover.icon} size={28} color={toolSquare(TOOLS.discover.colour, t).fg} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[type.title3, { color: t.text }]}>{allOlder ? 'Read every value group' : 'Explore a module’s unknown values'}</Text>
@@ -334,7 +334,7 @@ export default function Discover() {
                 iconColour={st.state === 'done' ? 'green' : st.state === 'silent' ? 'grey' : st.state === 'partial' ? 'gold' : 'indigo'}
                 title={`${def.code && group === 'vag' ? `${def.code} · ` : ''}${def.name}`}
                 subtitle={st.text}
-                expanded={shown} right={<Icon name={shown ? 'chevron-up' : 'chevron-down'} size={13} color={t.faint} />}
+                expanded={shown} right={<Icon name={shown ? 'chevron-up' : 'chevron-down'} size={16} color={t.faint} />}
                 noChevron
                 onPress={() => setOpen(shown ? null : def.id)}
               />

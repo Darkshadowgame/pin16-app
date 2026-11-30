@@ -45,8 +45,12 @@ const light = {
   hero: '#FFFFFF',
   onHero: '#131316',
   onHeroMuted: 'rgba(19,19,22,0.72)',
-  // Tool icon squares (glyph colour from onTool).
-  // Glyph on the red tool square.
+  // Quiet chrome: the neutral tool square, its glyph, and the card hairline
+  // (text colour at 8%).
+  toolBg: '#E4E4E9',
+  toolFg: '#52525A',
+  hairline: 'rgba(19,19,22,0.08)',
+  // Glyph on the red tool square (the fault-clearing tool).
   onRed: '#FFFFFF',
   // Fill of the tab badge: white on it is 6:1 in both appearances.
   badge: '#C4112F',
@@ -58,10 +62,6 @@ const light = {
   teal: '#30B0C7',
   gold: '#C99700',
   grey: '#8E8E93',
-  // Gradient pairs for state cards: brand (waiting), ok, fault.
-  glowBrand: ['#FFE6D8', '#FFFFFF'] as [string, string],
-  glowOk: ['#E2F6E8', '#FFFFFF'] as [string, string],
-  glowFault: ['#FDE1E8', '#FFFFFF'] as [string, string],
 };
 
 const dark: typeof light = {
@@ -91,6 +91,9 @@ const dark: typeof light = {
   hero: '#1B1B1F',
   onHero: '#F5F5F7',
   onHeroMuted: '#B0B0BB',
+  toolBg: '#24242A',
+  toolFg: '#B0B0BB',
+  hairline: 'rgba(245,245,247,0.08)',
   onRed: '#0A0A0A',
   badge: '#C4112F',
   red: '#FF5C7A',
@@ -101,9 +104,6 @@ const dark: typeof light = {
   teal: '#40C8E0',
   gold: '#D9A400',
   grey: '#8E8E93',
-  glowBrand: ['#3A1F10', '#1B1B1F'],
-  glowOk: ['#0F2A1A', '#1B1B1F'],
-  glowFault: ['#3A1620', '#1B1B1F'],
 };
 
 export const themes = { light, dark };
@@ -119,6 +119,13 @@ export function onTool(colour: ToolColour, t?: Theme): string {
   return colour === 'gold' || colour === 'teal' || colour === 'green' ? '#0A0A0A' : '#FFFFFF';
 }
 
+// The square behind a tool glyph: neutral raised with a muted glyph. Red is
+// kept for the fault-clearing tool only; every other hue maps to neutral.
+export function toolSquare(colour: ToolColour | undefined, t: Theme): { bg: string; fg: string } {
+  if (colour === 'red') return { bg: t.red, fg: t.onRed };
+  return { bg: t.toolBg, fg: t.toolFg };
+}
+
 export function useTheme(): Theme {
   return useColorScheme() === 'light' ? light : dark;
 }
@@ -127,30 +134,30 @@ export function useIsDark(): boolean {
   return useColorScheme() !== 'light';
 }
 
-// 8-point grid.
+// 4-point grid.
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 export const radius = { sm: 8, field: 10, md: 12, lg: 16, xl: 22 };
 
 // iOS Dynamic Type sizes at the default reading size; RN scales them with
 // the user's text-size setting.
 export const type = {
-  display: { fontSize: 34, lineHeight: 41, fontWeight: '700' as const, letterSpacing: 0.37 },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: '700' as const, letterSpacing: 0.35 },
+  display: { fontSize: 34, lineHeight: 41, fontWeight: '500' as const, letterSpacing: 0.37 },
+  title: { fontSize: 22, lineHeight: 28, fontWeight: '500' as const, letterSpacing: 0.35 },
   title3: { fontSize: 20, lineHeight: 25, fontWeight: '600' as const, letterSpacing: 0.38 },
-  heading: { fontSize: 17, lineHeight: 22, fontWeight: '600' as const, letterSpacing: -0.41 },
-  body: { fontSize: 17, lineHeight: 22, letterSpacing: -0.41 },
-  callout: { fontSize: 16, lineHeight: 21, letterSpacing: -0.32 },
-  sub: { fontSize: 15, lineHeight: 20, letterSpacing: -0.24 },
-  small: { fontSize: 13, lineHeight: 18, letterSpacing: -0.08 },
+  heading: { fontSize: 17, lineHeight: 22, fontWeight: '600' as const, letterSpacing: 0 },
+  body: { fontSize: 17, lineHeight: 22, letterSpacing: 0 },
+  callout: { fontSize: 16, lineHeight: 21, letterSpacing: 0 },
+  sub: { fontSize: 15, lineHeight: 20, letterSpacing: 0 },
+  small: { fontSize: 13, lineHeight: 18, letterSpacing: 0 },
   // Chart axes, tile footers and the label over a small figure.
   caption: { fontSize: 12, lineHeight: 16 },
-  label: { fontSize: 13, lineHeight: 18, letterSpacing: -0.08, textTransform: 'uppercase' as const },
+  label: { fontSize: 13, lineHeight: 18, fontWeight: '500' as const, letterSpacing: 0.01 },
   // The headline count (faults, likely fails) and the running figure of a
   // drive tool (log length, trip distance, knock retard).
-  figure: { fontSize: 56, lineHeight: 62, fontWeight: '700' as const, letterSpacing: -1 },
-  figureMid: { fontSize: 48, lineHeight: 56, fontWeight: '700' as const, letterSpacing: -1 },
+  figure: { fontSize: 56, lineHeight: 62, fontWeight: '500' as const, letterSpacing: -1 },
+  figureMid: { fontSize: 48, lineHeight: 56, fontWeight: '500' as const, letterSpacing: -1 },
   // The value on a live tile.
-  tile: { fontSize: 28, lineHeight: 34, fontWeight: '700' as const, letterSpacing: -0.5 },
+  tile: { fontSize: 28, lineHeight: 34, fontWeight: '500' as const, letterSpacing: -0.5 },
   number: { fontVariant: ['tabular-nums' as const] },
 };
 

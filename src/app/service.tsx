@@ -174,7 +174,7 @@ export default function Service() {
           ) : null}
           <View style={[styles.footer, { borderColor: t.border }]}>
             {/* The source opens in the browser: a row with the open glyph, 44 pt. */}
-            <Pressable accessibilityRole="link" accessibilityLabel={`Source: ${m.source.label}`} onPress={() => Linking.openURL(m.source.url)} style={({ pressed }) => [styles.source, { opacity: pressed ? 0.6 : 1 }]}>
+            <Pressable accessibilityRole="link" accessibilityLabel={`Source: ${m.source.label}`} onPress={() => Linking.openURL(m.source.url)} style={({ pressed }) => [styles.source, { opacity: pressed ? 0.7 : 1 }]}>
               <Icon name="open-in-new" size={16} color={t.accentText} />
               <Text style={[type.sub, { color: t.accentText, flex: 1 }]}>{m.source.label}</Text>
             </Pressable>

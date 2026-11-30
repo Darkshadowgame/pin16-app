@@ -11,7 +11,7 @@ import { sendBack } from '../share/sendBack';
 import { useSettings } from '../settings';
 import { sendLogNow, skipUnsentLog } from '../share/sendLog';
 import { useConnection } from '../state';
-import { onTool, space, type, useTheme } from '../theme';
+import { space, toolSquare, type, useTheme } from '../theme';
 import { Button, GlowCard, Group, Icon, IconName, ListRow, NeedsConnection, Notice, Pill, ProgressBar, ScanPulse, Screen, success, ToggleRow, tool, TOOLS } from '../ui';
 import { useGarage } from '../vehicle/garage';
 import { SECTIONS, WHAT_IS_SENT } from '../help';
@@ -205,8 +205,8 @@ export default function LearnCar() {
       {/* Orange wash only while the run is reading the car; waiting to start, the card is plain and the icon wears the tool's own square. */}
       <GlowCard tone={running ? 'brand' : 'plain'} style={{ alignItems: 'center' }}>
         <ScanPulse active={!!running} size={128}>
-          <View style={[styles.core, { backgroundColor: running ? t.accentSoft : t[TOOLS.learn.colour] }]}>
-            <Icon name={TOOLS.learn.icon} size={40} color={running ? t.accent : onTool(TOOLS.learn.colour)} />
+          <View style={[styles.core, { backgroundColor: running ? t.accentSoft : toolSquare(TOOLS.learn.colour, t).bg }]}>
+            <Icon name={TOOLS.learn.icon} size={28} color={running ? t.accent : toolSquare(TOOLS.learn.colour, t).fg} />
           </View>
         </ScanPulse>
         <Text style={[type.title3, { color: t.text, marginTop: space.md, textAlign: 'center' }]}>{running ? STEPS[running].title : 'Learn my car'}</Text>

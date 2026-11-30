@@ -26,6 +26,6 @@ export function useDisplayFontReady(): boolean {
 
 // Style to add after a type.* style on display text. Empty until the font is
 // ready, so the system font shows.
-export function useDisplay(weight: keyof typeof DISPLAY_FONT = 'semibold'): TextStyle {
+export function useDisplay(weight: keyof typeof DISPLAY_FONT = 'medium'): TextStyle {
   return useDisplayFontReady() ? { fontFamily: DISPLAY_FONT[weight], fontWeight: 'normal' } : {};
 }

@@ -78,7 +78,7 @@ export function LastScan({ vin, entry, limit = 12 }: { vin: string; entry: Histo
                 right={
                   <View style={styles.moduleRight}>
                     <Pill text={word} tone="danger" />
-                    <Icon name={open ? 'chevron-up' : 'chevron-down'} size={13} color={t.faint} />
+                    <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={t.faint} />
                   </View>
                 }
                 onPress={() => setOpenIds((old) => ({ ...old, [m]: !open }))}

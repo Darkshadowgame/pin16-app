@@ -38,7 +38,7 @@ import {
 } from '../mot/rules';
 import { clearDraft, loadDraft, MotDraft, saveDraft } from '../mot/store';
 import { useConnection } from '../state';
-import { MONO, onTool, space, type, useTheme } from '../theme';
+import { MONO, space, toolSquare, type, useTheme } from '../theme';
 import { TOOLS, Button, ConfirmSheet, Field, GlowCard, GuideButton, Group, Icon, ListRow, Notice, Pill, Screen, Segmented, success, tap, Tone, tool } from '../ui';
 import { useGarage, vehicleTitle } from '../vehicle/garage';
 
@@ -407,8 +407,8 @@ function FindingRow({ f, first }: { f: Finding; first?: boolean }) {
         }}
         style={({ pressed }) => [styles.finding, pressed && { backgroundColor: t.raised }]}
       >
-        <View style={[styles.findingIcon, { backgroundColor: t[o.colour] }]}>
-          <Icon name={o.icon} size={17} color={onTool(o.colour, t)} />
+        <View style={[styles.findingIcon, { backgroundColor: toolSquare(o.colour, t).bg }]}>
+          <Icon name={o.icon} size={18} color={toolSquare(o.colour, t).fg} />
         </View>
         <View style={[styles.findingMain, { borderColor: t.border, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth }]}>
           <View style={styles.findingTitle}>
@@ -417,7 +417,7 @@ function FindingRow({ f, first }: { f: Finding; first?: boolean }) {
           </View>
           {open && f.code ? (
             <Text style={[type.small, { color: t.muted, marginTop: 2 }]}>
-              <Text style={{ fontFamily: MONO, fontWeight: '700', color: t.text }}>{f.code}</Text>
+              <Text style={{ fontFamily: MONO, fontWeight: '600', color: t.text }}>{f.code}</Text>
               {f.module ? ` · ${f.module}` : ''}
             </Text>
           ) : null}
@@ -505,12 +505,12 @@ const styles = StyleSheet.create({
   hero: { paddingVertical: space.xl, paddingHorizontal: space.xl, marginBottom: space.xl },
   heroRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
   bigRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
-  big: { fontSize: 56, lineHeight: 62, fontWeight: '700', letterSpacing: -1 },
+  big: { fontSize: 56, lineHeight: 62, fontWeight: '500', letterSpacing: -1 },
   loadingRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.lg },
   item: { paddingHorizontal: space.lg, paddingVertical: space.md },
   finding: { flexDirection: 'row', alignItems: 'flex-start', paddingLeft: space.lg },
-  findingIcon: { width: 30, height: 30, borderRadius: 7, alignItems: 'center', justifyContent: 'center', marginRight: space.md, marginTop: 10 },
-  findingMain: { flex: 1, paddingVertical: 10, paddingRight: space.lg, minHeight: 50 },
+  findingIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginRight: space.md, marginTop: 10 },
+  findingMain: { flex: 1, paddingVertical: 12, paddingRight: space.lg, minHeight: 50 },
   findingTitle: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   codeLink: { borderTopWidth: StyleSheet.hairlineWidth, marginLeft: space.lg, minHeight: 44, justifyContent: 'center' },
 });

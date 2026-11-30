@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   banks: { flexDirection: 'row', gap: space.md },
   bank: { flex: 1, borderRadius: radius.lg, padding: space.md },
   lineHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  track: { height: 14, borderRadius: 7, overflow: 'hidden', marginTop: 4 },
+  track: { height: 14, borderRadius: 8, overflow: 'hidden', marginTop: 4 },
   zone: { position: 'absolute', top: 0, bottom: 0 },
   mid: { position: 'absolute', top: 0, bottom: 0, left: '50%', width: 1 },
   marker: { position: 'absolute', top: 0, bottom: 0, width: 4, marginLeft: -2, borderRadius: 2 },
